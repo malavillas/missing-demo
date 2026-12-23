@@ -508,6 +508,10 @@ body.in-thread .toasts{bottom:calc(84px + var(--sab))}
 .test-out .failt{color:var(--bad)}
 .foot{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut2);line-height:1.6}
 @media (max-width:360px){.shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.top .me .who{display:none}.top .logo{font-size:20px}.demo-chip{padding:0 7px;font-size:9.5px;letter-spacing:.04em;gap:5px}.top{gap:2px}.hero{padding:16px}.pockets{gap:6px}.page{padding:14px 10px 12px 24px}}
+.safety{margin:8px 0 0;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.45}
+.safe-box{margin:4px 0 12px;padding:10px 12px;border-radius:12px;background:var(--s2);border:1px solid var(--line)}
+.safe-box summary{cursor:pointer;font-weight:600;font-size:14px;min-height:28px;display:flex;align-items:center}
+.linkbtn{background:none;border:0;padding:0;font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1503,6 +1507,19 @@ function toast(text, kind, action){
   setTimeout(kill, action ? 9000 : 4200);
 }
 var sheetState = null;
+/* ===== Note legali e sicurezza ===== */
+var MIN_AGE = 14;
+var KONAMI_NOTE = 'Servizio indipendente, non affiliato né approvato da Konami. Yu-Gi-Oh! e i nomi delle carte appartengono ai rispettivi titolari.';
+var SAFETY_TIPS = [
+  ['Luogo pubblico','Per gli scambi a mano scegli un posto frequentato e di giorno: un negozio di carte, un bar, una piazza. Mai a casa di qualcuno.'],
+  ['Minorenni','Se hai meno di 18 anni avvisa un genitore prima dell’incontro e fatti accompagnare.'],
+  ['Controlla le carte','Guarda condizione e autenticità prima di consegnare le tue. Le carte false sono vietate.'],
+  ['Dati personali','Non dare indirizzo di casa, telefono o dati di pagamento finché non serve davvero. MISSING. non chiede mai soldi.'],
+  ['Spedizioni','Usa una spedizione tracciata, fotografa carte e pacco prima di chiuderlo e conserva la ricevuta.'],
+  ['Qualcosa non va?','Annulla lo scambio e usa Segnala sul profilo o nella chat.']
+];
+function safetyHTML(){ return '<ul class="safety">'+SAFETY_TIPS.map(function(t){ return '<li><b>'+t[0]+(/[?!]$/.test(t[0])?'':'.')+'</b> '+t[1]+'</li>'; }).join('')+'</ul>'; }
+function safetySheet(){ openSheet('Scambiare in sicurezza', safetyHTML()+'<p class="note" style="margin-top:10px">Gli scambi avvengono tra privati: MISSING. non partecipa e non garantisce le carte. Il servizio è riservato a chi ha almeno '+MIN_AGE+' anni.</p>', {foot:'<button class="btn primary" type="button" data-a="sheet-close">Ho capito</button>'}); }
 function openSheet(title, body, opt){
   opt = opt || {};
   closeSheet(true, true);
@@ -1715,7 +1732,7 @@ VIEWS.home = function(){
 function footHTML(){
   return '<p class="foot">MISSING. · Demo locale '+MISSING_VERSION+' · Solo scambi fra persone: nessun pagamento, carrello o commissione.<br>'+
     'Dati illustrativi: profili, conversazioni e collezioni sono fittizi; il catalogo è una selezione di 36 carte con codici e rarità da verificare. Illustrazioni originali generate, non immagini ufficiali. '+
-    'Yu-Gi-Oh! è un marchio dei rispettivi titolari: prototipo indipendente, non affiliato. Due copie di questo file non comunicano tra loro.</p>';
+    'Due copie di questo file non comunicano tra loro. Riservato a chi ha almeno '+MIN_AGE+' anni · <button type="button" class="link linkbtn" data-a="safety">Scambiare in sicurezza</button><br>'+KONAMI_NOTE+'</p>';
 }
 
 /* =========================================================================
@@ -2038,6 +2055,7 @@ function openComposer(o, opt){
     '<label style="flex:1"><input class="sr" type="radio" name="method" value="spedizione"'+(method==='spedizione'?' checked':'')+'><span class="btn block'+(method==='spedizione'?' primary':' line')+'" data-mlabel="spedizione">Spedizione</span></label></div></fieldset>'+
     '<label class="field"><span>Luogo o modalità</span><input class="inp" name="place" maxlength="80" value="'+esc(place)+'" placeholder="Es. Mondovì, piazza Maggiore"><small>Indica un luogo pubblico. Non condividere indirizzo o telefono nella proposta.</small></label>'+
     '<label class="field"><span>Nota (facoltativa)</span><input class="inp" name="note" maxlength="160" value="'+esc(note)+'" placeholder="Es. sabato pomeriggio"></label>'+
+    '<details class="safe-box"><summary>Consigli per scambiare in sicurezza</summary>'+safetyHTML()+'</details>'+
     '<div id="comp-sum" class="panel tight" aria-live="polite"></div><p id="comp-err" class="notice bad" role="alert" hidden style="margin-top:10px"></p></form>';
   openSheet(title, body, {wide:true,
     foot:'<button class="btn" type="button" data-a="sheet-close">Annulla</button><button class="btn primary" type="button" id="comp-send">'+(opt.mode==='counter'?'Invia controproposta':opt.mode==='edit'?'Salva nuova versione':'Invia proposta')+'</button>',
@@ -2781,6 +2799,7 @@ var A = {
   'af-reset': function(){ AF.st='all'; AF.rar=AF.lang=AF.cond=AF.ed=''; AF.q=''; closeSheet(true,true); if(location.hash.indexOf('st=')>=0) nav('#/album/'+AF.set); else render(); },
   'add-open': function(el){ addSheet(el.dataset.c); },
   'cond-help': function(){ condLegend(); },
+  'safety': function(el, e){ if(e) e.preventDefault(); safetySheet(); },
   'csv-open': function(){ csvSheet(); },
   'csv-export': function(){ download('missing-album-'+me().nick+'.csv', exportCSV(S.me), 'text/csv;charset=utf-8'); },
   'wish': function(el){ var c = el.dataset.c, w = me().wish, i = w.indexOf(c); if(i>=0) w.splice(i,1); else w.push(c); commit(i>=0?'Rimossa dalla wishlist.':'Aggiunta alla wishlist: la cerchiamo negli album degli altri.'); },
