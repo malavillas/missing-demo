@@ -306,6 +306,28 @@ th{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;lett
 .pick .meta b{display:block;font-size:14.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pick .meta small{font-size:12.5px}
 .pick .tag{color:var(--ac);font-size:12px;font-weight:700}
+.cb{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:20px;padding:0 6px;border-radius:6px;font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;color:#10140c;vertical-align:middle}
+.c-MT{--cc:#7ef0c0}.c-NM{--cc:#9fe870}.c-EX{--cc:#d4ec6a}.c-GD{--cc:#ffd166}.c-LP{--cc:#ffb070}.c-PL{--cc:#ff8f7a}.c-PO{--cc:#d98aa0}.cb{background:var(--cc)}
+.conds{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px}
+.conds small{font-size:11.5px;color:var(--mut)}
+.warn-t{color:var(--warn)!important}
+.condpick{border:0;padding:0;margin:0 0 14px}
+.condpick legend{font-weight:600;font-size:13.5px;margin-bottom:8px;padding:0}
+.cp-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+@media (max-width:520px){.cp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:6px 2px;border-radius:12px;background:var(--s2);border:1px solid var(--line2);cursor:pointer;text-align:center;transition:border-color .15s,background .15s}
+.cp b{font:700 14px/1 ui-monospace,SFMono-Regular,Menlo,monospace}
+.cp small{font-size:10.5px;color:var(--mut);line-height:1.15}
+.condpick input:checked + .cp{border-color:transparent;color:#10140c;background:var(--cc)}
+.condpick input:checked + .cp small{color:#10140c;opacity:.8}
+.condpick input:focus-visible + .cp{outline:2px solid var(--ac);outline-offset:2px}
+.cp-desc{margin:8px 0 4px;font-size:13.5px;color:var(--mut)}
+.cp-desc b{color:var(--fg)}
+.cp-legend summary{min-height:36px;display:flex;align-items:center;cursor:pointer;font-size:13.5px}
+.legend{display:grid;gap:8px;margin-top:6px}
+.lg-row{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--s2);border:1px solid var(--line)}
+.lg-row .cb{margin-top:2px;flex:none}
+.lg-row p{margin:2px 0 0;font-size:13px;color:var(--mut)}
 .cols2{display:grid;gap:16px}
 @media (min-width:900px){.cols2{grid-template-columns:1fr 1fr}}
 .sticky-actions{position:sticky;bottom:calc(var(--tab-h) + var(--sab) + 8px);z-index:20;display:flex;gap:10px;padding:10px;border-radius:999px;background:rgba(28,31,34,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line2);margin-top:18px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
@@ -512,6 +534,15 @@ var DAY = 86400000;
 var LANGS = {IT:'Italiano',EN:'Inglese',FR:'Francese',DE:'Tedesco',ES:'Spagnolo',PT:'Portoghese',JP:'Giapponese'};
 var EDS = {'1E':'1ª Edizione','UNL':'Unlimited','LTD':'Limited'};
 var CONDS = {MT:'Mint',NM:'Near Mint',EX:'Excellent',GD:'Good',LP:'Light Played',PL:'Played',PO:'Poor'};
+var COND_ORDER = ['MT','NM','EX','GD','LP','PL','PO'];
+var COND_INFO = {
+  MT:'Perfetta, come appena uscita dalla bustina. Nessun segno, nemmeno sotto la luce.',
+  NM:'Quasi perfetta. Al massimo un difetto minuscolo, visibile solo guardando da vicino.',
+  EX:'Piccoli segni di usura su bordi o angoli. Fronte pulito, nessuna piega.',
+  GD:'Usura visibile su bordi e angoli, qualche graffio leggero sulla superficie.',
+  LP:'Usura evidente: graffi, bordi segnati o piccole pieghe agli angoli.',
+  PL:'Molto usata: pieghe, graffi marcati, bordi rovinati. Ancora giocabile in bustina.',
+  PO:'Danneggiata: pieghe forti, strappi, macchie, scritte o umidità.'};
 var RAR = {C:'Comune',R:'Rara',SR:'Super Rara',UR:'Ultra Rara',ScR:'Rara Segreta'};
 var RAR_ORDER = {C:0,R:1,SR:2,UR:3,ScR:4};
 var TYPES = {M:'Mostro',S:'Magia',T:'Trappola'};
@@ -829,6 +860,33 @@ function offerable(u, c){
   return Math.max(0, n);
 }
 function avail(u, c, exceptPid){ return Math.max(0, offerable(u,c) - reservedQty(u,c,exceptPid)); }
+/* Condizioni: MT è la migliore, PO la peggiore. */
+function condRank(c){ var i = COND_ORDER.indexOf(c); return i<0 ? 3 : i; }
+function condOk(cond, min){ return !min || condRank(cond)<=condRank(min); }
+/* Condizione minima che u accetta per c (solo per le carte in wishlist). */
+function wishMin(u, c){ var x=U(u); return (x && x.wmin && wants(u,c) && x.wmin[c]) || ''; }
+/* Condizioni delle copie che u mette a disposizione, dalla migliore alla peggiore.
+   L’ultima copia protetta resta nell’album: di base la migliore, oppure quella scelta in cfg.keep. */
+function availConds(u, c, exceptPid){
+  var x = U(u); if(!x) return [];
+  var all = [];
+  x.inv.forEach(function(i){ if(i.card===c) for(var n=0;n<i.qty;n++) all.push(i.cond); });
+  all.sort(function(a,b){ return condRank(a)-condRank(b); });
+  var k = cfgOf(u,c);
+  if(!k.allowLast){ var ki = k.keep ? all.indexOf(k.keep) : -1; all.splice(ki<0 ? 0 : ki, 1); }
+  if(k.offer!=null && k.offer!=='' && !isNaN(k.offer)) all = all.slice(0, Math.max(0, Number(k.offer)));
+  S.res.forEach(function(r){
+    if(r.uid!==u || r.card!==c || r.pid===exceptPid) return;
+    for(var j=0;j<r.qty;j++){ var ix = r.conds && r.conds[j] ? all.indexOf(r.conds[j]) : -1; if(ix<0) ix = all.length-1; if(ix>=0) all.splice(ix,1); }
+  });
+  return all;
+}
+/* Copie di c che from può dare a to, rispettando la condizione minima di to. */
+function availFor(from, c, to, exceptPid){ var m = wishMin(to,c); return availConds(from,c,exceptPid).filter(function(x){ return condOk(x,m); }); }
+function condList(conds){
+  var n = {}; conds.forEach(function(x){ n[x]=(n[x]||0)+1; });
+  return COND_ORDER.filter(function(x){return n[x]}).map(function(x){ return condBadge(x)+(n[x]>1?'<small>×'+n[x]+'</small>':''); }).join(' ');
+}
 function dupes(u, c){ return Math.max(0, owned(u,c)-1); }
 function wants(u, c){ var x=U(u); return !!x && x.wish.indexOf(c)>=0; }
 function isFav(u, c){ var x=U(u); return !!x && x.favs.indexOf(c)>=0; }
@@ -845,8 +903,17 @@ function addCopies(u, c, qty, lang, ed, cond){
   if(it) it.qty += qty; else x.inv.push({id:uid('i'),card:c,qty:qty,lang:lang,ed:ed,cond:cond});
 }
 /* Rimuove qty copie scegliendo prima le varianti più numerose; restituisce le varianti tolte. */
-function takeCopies(u, c, qty){
+function takeCopies(u, c, qty, conds){
   var x = U(u), out = [];
+  if(conds && conds.length===qty){
+    conds.forEach(function(cd){
+      var it = x.inv.filter(function(i){return i.card===c && i.cond===cd && i.qty>0}).sort(function(a,b){return b.qty-a.qty})[0];
+      if(!it) throw new Error('Copia '+cd+' non più presente');
+      it.qty--; out.push({qty:1,lang:it.lang,ed:it.ed,cond:it.cond});
+    });
+    x.inv = x.inv.filter(function(i){return i.qty>0});
+    return out;
+  }
   var items = x.inv.filter(function(i){return i.card===c}).sort(function(a,b){return b.qty-a.qty});
   for(var k=0;k<items.length && qty>0;k++){
     var t = Math.min(items[k].qty, qty); items[k].qty -= t; qty -= t;
@@ -864,8 +931,8 @@ function zoneOf(u){ var x=U(u); return x && x.showZone && x.zone ? x.zone : ''; 
 function prefOk(a, b){ var A=U(a).pref, B=U(b).pref; return A==='entrambi' || B==='entrambi' || A===B; }
 function computeMatch(a, b){
   var A = U(a), B = U(b);
-  var take = A.wish.filter(function(c){ return avail(b,c)>0; });
-  var give = B.wish.filter(function(c){ return avail(a,c)>0; });
+  var take = A.wish.filter(function(c){ return availFor(b,c,a).length>0; });
+  var give = B.wish.filter(function(c){ return availFor(a,c,b).length>0; });
   var za = zoneOf(a), zb = zoneOf(b), zoneScore = 0, zoneTxt = '';
   if(za && zb){ if(za===zb){ zoneScore=20; zoneTxt='Stessa zona · '+zb; } else if(ZONES[za] && ZONES[za]===ZONES[zb]){ zoneScore=8; zoneTxt='Vicino · '+zb; } else zoneTxt = zb; }
   var po = prefOk(a,b), prefScore = po ? 10 : 0;
@@ -901,6 +968,7 @@ function nearReason(a, b, m){
     if(reservedQty(a,c)>0 && avail(a,c)===0) reasons.push('cerca <b>'+esc(CARD[c].name)+'</b>, ma le tue copie sono riservate per uno scambio in corso');
     else if(o===1 && !cfgOf(a,c).allowLast) reasons.push('cerca <b>'+esc(CARD[c].name)+'</b>, ma hai solo l’ultima copia (protetta)');
     else if(cfgOf(a,c).offer===0) reasons.push('cerca <b>'+esc(CARD[c].name)+'</b>, ma non la offri per lo scambio');
+    else if(avail(a,c)>0 && !availFor(a,c,b).length) reasons.push('cerca <b>'+esc(CARD[c].name)+'</b> almeno in '+CONDS[wishMin(b,c)]+' ('+wishMin(b,c)+'): le tue copie disponibili sono '+uniq(availConds(a,c)).join(', '));
   });
   if(!m.take.length && !reasons.length) return null;
   var head = m.take.length ? 'Ha '+plural(m.take.length,'carta che cerchi','carte che cerchi') : 'Non ha carte che cerchi';
@@ -987,7 +1055,12 @@ function validateLines(lines, a, b, exceptPid){
   for(var i=0;i<lines.length;i++){
     var l = lines[i];
     if(!(l.qty>=1 && l.qty<=999 && Math.floor(l.qty)===l.qty)) return 'Quantità non valida.';
-    if(avail(l.from,l.card,exceptPid) < l.qty) return (l.from===a?'Hai':U(l.from).nick+' ha')+' solo '+avail(l.from,l.card,exceptPid)+' '+CARD[l.card].name+' disponibili.';
+    var ok = availFor(l.from,l.card,l.to,exceptPid);
+    if(ok.length < l.qty){
+      var mn = wishMin(l.to,l.card);
+      return (l.from===a?'Hai':U(l.from).nick+' ha')+' solo '+ok.length+' '+CARD[l.card].name+' disponibili'+(mn?' in condizione '+mn+' o migliore (minimo richiesto da '+(l.to===a?'te':U(l.to).nick)+')':'')+'.';
+    }
+    l.conds = ok.slice(0, l.qty);
   }
   return '';
 }
@@ -1027,12 +1100,16 @@ function acceptProposal(pid, u){
   if(p.to!==u) throw new Error('Solo il destinatario può accettare.');
   if(Date.now()>p.expires){ expire(p); throw new Error('La proposta è scaduta.'); }
   /* Ricontrollo disponibilità al momento dell’accettazione: evita doppie assegnazioni */
-  var short = p.lines.filter(function(l){ return avail(l.from,l.card) < l.qty; });
+  var short = p.lines.filter(function(l){
+    if(!l.conds) return avail(l.from,l.card) < l.qty;
+    var pool = availConds(l.from,l.card);
+    return !l.conds.every(function(cd){ var i = pool.indexOf(cd); if(i<0) return false; pool.splice(i,1); return true; });
+  });
   if(short.length){
     var l = short[0];
     throw new Error('Disponibilità cambiata: '+(l.from===u?'non hai più':U(l.from).nick+' non ha più')+' abbastanza copie di '+CARD[l.card].name+'. Fai una controproposta.');
   }
-  p.lines.forEach(function(l){ S.res.push({pid:p.id,uid:l.from,card:l.card,qty:l.qty}); });
+  p.lines.forEach(function(l){ S.res.push({pid:p.id,uid:l.from,card:l.card,qty:l.qty,conds:l.conds||null}); });
   p.status = 'accettata'; p.updated = Date.now();
   p.hist.push({ts:p.updated,by:u,act:'accettata',ver:p.ver});
   var c = convById(p.conv);
@@ -1076,7 +1153,7 @@ function completeTrade(p){
   var snapshot = JSON.stringify({u:S.users,r:S.res});
   try{
     p.lines.forEach(function(l){
-      var taken = takeCopies(l.from, l.card, l.qty);
+      var taken = takeCopies(l.from, l.card, l.qty, l.conds);
       taken.forEach(function(t){ addCopies(l.to, l.card, t.qty, t.lang, t.ed, t.cond); });
       var w = U(l.to).wish.indexOf(l.card); if(w>=0) U(l.to).wish.splice(w,1);
     });
@@ -1357,6 +1434,7 @@ function avatarHTML(u, size){ var x = U(u); if(!x) return ''; return '<span clas
 function stars(n){ var s=''; for(var i=1;i<=5;i++) s += i<=Math.round(n) ? '★' : '☆'; return '<span class="stars" aria-label="'+n.toFixed(1)+' su 5">'+s+'</span>'; }
 function thumbs(ids, max){ max = max||4; var h = ids.slice(0,max).map(function(c){return cardHTML(c,'sm xs')}).join(''); if(ids.length>max) h += '<span class="more">+'+(ids.length-max)+'</span>'; return '<div class="thumbs">'+h+'</div>'; }
 function names(ids, max){ max=max||3; var n = ids.slice(0,max).map(function(c){return CARD[c].name}); return esc(n.join(', ')) + (ids.length>max ? ' e altre '+(ids.length-max) : ''); }
+function condBadge(c){ return '<span class="cb c-'+esc(c)+'" title="'+esc(CONDS[c]||c)+'">'+esc(c)+'</span>'; }
 function chip(t, k){ return '<span class="chip '+(k||'')+'">'+esc(t)+'</span>'; }
 function repLine(u){ var r = reputation(u); return r.n ? stars(r.avg)+' <small>'+r.avg.toFixed(1)+' · '+plural(r.n,'recensione','recensioni')+'</small>' : '<small>Nessuna recensione</small>'; }
 
@@ -1689,12 +1767,27 @@ function filterSheet(){
 function cardOptions(sel){
   return SETS.map(function(s){ return '<optgroup label="'+esc(s.id+' · '+s.name)+'">'+s.cards.map(function(c){return '<option value="'+c+'"'+(sel===c?' selected':'')+'>'+c+' · '+esc(CARD[c].name)+'</option>'}).join('')+'</optgroup>'; }).join('');
 }
+/* Scelta della condizione a pulsanti, con la descrizione sotto: chi cerca la carta la vede prima di proporre. */
+function condPicker(cur){
+  cur = cur || 'NM';
+  return '<fieldset class="condpick"><legend>Condizione</legend><div class="cp-grid" role="radiogroup" aria-label="Condizione della carta">'+
+    COND_ORDER.map(function(k){ return '<label><input class="sr" type="radio" name="cond" value="'+k+'"'+(cur===k?' checked':'')+'><span class="cp c-'+k+'"><b>'+k+'</b><small>'+esc(CONDS[k])+'</small></span></label>'; }).join('')+
+    '</div><p class="cp-desc" aria-live="polite"><b>'+esc(CONDS[cur])+'.</b> '+esc(COND_INFO[cur])+'</p><details class="cp-legend"><summary class="link">Legenda completa</summary>'+legendRows()+'</details></fieldset>';
+}
+function legendRows(){
+  return '<div class="legend">'+COND_ORDER.map(function(k){ return '<div class="lg-row">'+condBadge(k)+'<div><b>'+esc(CONDS[k])+'</b><p>'+esc(COND_INFO[k])+'</p></div></div>'; }).join('')+'</div>';
+}
 function variantFields(lang, ed, cond){
   var o = function(obj, cur){ return Object.keys(obj).map(function(k){return '<option value="'+k+'"'+(cur===k?' selected':'')+'>'+esc(obj[k])+'</option>'}).join(''); };
-  return '<div class="cols2" style="gap:0 12px"><label class="field"><span>Lingua</span><select class="inp" name="lang">'+o(LANGS,lang||'EN')+'</select></label>'+
+  return condPicker(cond)+'<div class="cols2" style="gap:0 12px"><label class="field"><span>Lingua</span><select class="inp" name="lang">'+o(LANGS,lang||'EN')+'</select></label>'+
     '<label class="field"><span>Edizione</span><select class="inp" name="ed">'+o(EDS,ed||'UNL')+'</select></label>'+
-    '<label class="field"><span>Condizione</span><select class="inp" name="cond">'+o(CONDS,cond||'NM')+'</select></label>'+
     '<label class="field"><span>Quantità</span><input class="inp" name="qty" type="number" min="1" max="9999" value="1" inputmode="numeric" required></label></div>';
+}
+function condLegend(){
+  openSheet('Legenda delle condizioni',
+    '<p class="note" style="margin-bottom:14px">La condizione la dichiara chi possiede la carta. Chi la cerca la vede prima di proporre lo scambio e può indicare la condizione minima che accetta.</p>'+legendRows()+
+    '<p class="note" style="margin-top:14px">Nel dubbio scegli la condizione più bassa: alla consegna l’altra persona controlla la carta prima di confermare.</p>',
+    {foot:'<button class="btn primary" type="button" data-a="sheet-close">Ho capito</button>'});
 }
 function addSheet(cardId){
   openSheet('Aggiungi copie',
@@ -1726,11 +1819,14 @@ VIEWS.card = function(r){
   h += '<div class="sec"><h2>Le mie copie</h2><span class="mut">'+plural(o,'copia','copie')+'</span></div><div class="panel tight">';
   if(items.length){
     h += items.map(function(it){
-      return '<div class="variant"><div><b>'+esc(LANGS[it.lang])+' · '+esc(EDS[it.ed])+'</b><br><small>'+esc(CONDS[it.cond])+' ('+it.cond+')</small></div>'+
+      return '<div class="variant"><div><b>'+esc(LANGS[it.lang])+' · '+esc(EDS[it.ed])+'</b><br>'+condBadge(it.cond)+' <small>'+esc(CONDS[it.cond])+'</small></div>'+
         '<div class="row" style="gap:6px"><div class="stepper" role="group" aria-label="Quantità '+esc(LANGS[it.lang]+' '+CONDS[it.cond])+'"><button data-a="inv-step" data-i="'+it.id+'" data-d="-1" aria-label="Togli una copia">−</button><output>'+it.qty+'</output><button data-a="inv-step" data-i="'+it.id+'" data-d="1" aria-label="Aggiungi una copia">+</button></div>'+
         '<button class="icon-btn" data-a="inv-del" data-i="'+it.id+'" aria-label="Rimuovi questa variante">'+ic('trash')+'</button></div></div>';
     }).join('');
   } else h += '<div class="empty" style="border:0;padding:16px"><h3>Non la possiedi</h3><p>'+(w?'È nella tua wishlist: la cerchiamo negli album degli altri.':'Aggiungila alla wishlist per trovarla negli scambi.')+'</p></div>';
+  if(w) h += '<label class="field" style="margin-top:12px"><span>Condizione minima che accetti <button type="button" class="link" data-a="cond-help">Legenda</button></span><select class="inp" data-in="wmin" data-c="'+id+'"><option value="">Qualsiasi condizione</option>'+
+      COND_ORDER.map(function(k){ return '<option value="'+k+'"'+(wishMin(u,id)===k?' selected':'')+'>Almeno '+esc(CONDS[k])+' ('+k+')</option>'; }).join('')+
+      '</select><small>Negli abbinamenti vedi solo le copie in questa condizione o migliore.</small></label>';
   if(rs) h += '<div class="notice" style="margin-top:10px">'+plural(rs,'copia riservata','copie riservate')+' per uno scambio accettato: non puoi scendere sotto questa quantità finché lo scambio non si conclude o viene annullato.</div>';
   h += '</div>';
   /* Scambio */
@@ -1755,10 +1851,10 @@ VIEWS.card = function(r){
     '<button class="btn sm" data-a="price-open" data-c="'+id+'">'+ic('plus')+'Annota un valore</button></div><p class="note" style="margin-top:8px">I link esterni si aprono solo con connessione internet.</p></div>';
   /* Persone */
   var others = Object.keys(S.users).filter(function(x){return x!==u && !isBlocked(u,x) && !U(x).suspended});
-  var has = others.filter(function(x){return avail(x,id)>0});
+  var has = others.filter(function(x){return avail(x,id)>0}), myMin = wishMin(u,id);
   var want = others.filter(function(x){return wants(x,id)});
   h += '<div class="cols2"><div><div class="sec"><h2>Chi la offre</h2></div><div class="people">'+(has.length? has.map(function(x){
-      return '<div class="person">'+avatarHTML(x,'sm')+'<div class="grow"><a href="#/u/'+x+'"><b>'+esc(U(x).nick)+'</b></a><br><small>'+avail(x,id)+' disponibili'+(zoneOf(x)?' · '+esc(zoneOf(x)):'')+'</small></div><button class="btn sm" data-a="dm" data-u="'+x+'" data-c="'+id+'">Scrivi</button><button class="btn sm primary" data-a="propose" data-u="'+x+'" data-take="'+id+'">Proponi</button></div>';
+      return '<div class="person">'+avatarHTML(x,'sm')+'<div class="grow"><a href="#/u/'+x+'"><b>'+esc(U(x).nick)+'</b></a><br><small>'+avail(x,id)+' disponibili'+(zoneOf(x)?' · '+esc(zoneOf(x)):'')+'</small><div class="conds">'+condList(availConds(x,id))+(myMin && !availFor(x,id,u).length?' <small class="warn-t">sotto il tuo minimo ('+myMin+')</small>':'')+'</div></div><button class="btn sm" data-a="dm" data-u="'+x+'" data-c="'+id+'">Scrivi</button>'+(myMin && !availFor(x,id,u).length?'':'<button class="btn sm primary" data-a="propose" data-u="'+x+'" data-take="'+id+'">Proponi</button>')+'</div>';
     }).join('') : '<div class="empty" style="padding:18px">Nessuno la offre adesso. <a class="link" href="#/community?new=cerco&c='+id+'">Pubblica un annuncio Cerco</a></div>')+'</div></div>'+
     '<div><div class="sec"><h2>Chi la cerca</h2></div><div class="people">'+(want.length? want.map(function(x){
       return '<div class="person">'+avatarHTML(x,'sm')+'<div class="grow"><a href="#/u/'+x+'"><b>'+esc(U(x).nick)+'</b></a><br><small>'+(zoneOf(x)?esc(zoneOf(x))+' · ':'')+esc(PREFS[U(x).pref])+'</small></div>'+(a?'<button class="btn sm primary" data-a="propose" data-u="'+x+'" data-give="'+id+'">Proponi</button>':'<button class="btn sm" data-a="dm" data-u="'+x+'" data-c="'+id+'">Scrivi</button>')+'</div>';
@@ -1843,11 +1939,12 @@ VIEWS.match = function(r){
   var key = u+'>'+o;
   if(!MSEL[key]){ MSEL[key] = {}; m.lines.forEach(function(l){ MSEL[key][l.from===u?'g:'+l.card:'t:'+l.card] = 1; }); }
   var sel = MSEL[key];
-  var allGive = CARDS.map(function(c){return c.id}).filter(function(c){return avail(u,c)>0});
-  var allTake = CARDS.map(function(c){return c.id}).filter(function(c){return avail(o,c)>0});
+  var allGive = CARDS.map(function(c){return c.id}).filter(function(c){return availFor(u,c,o).length>0});
+  var allTake = CARDS.map(function(c){return c.id}).filter(function(c){return availFor(o,c,u).length>0});
   var pickRow = function(side, c, max, tag){
-    var k = side+':'+c, q = sel[k]||0;
-    return '<div class="pick'+(q?' on':'')+'">'+cardHTML(c,'sm xs')+'<div class="meta"><b>'+esc(CARD[c].name)+'</b><small class="mono">'+c+'</small> <small>· '+max+' disp.</small>'+(tag?'<br><span class="tag">'+tag+'</span>':'')+'</div>'+
+    var k = side+':'+c, q = sel[k]||0, cs = side==='g' ? availFor(u,c,o) : availFor(o,c,u), mn = side==='g' ? wishMin(o,c) : wishMin(u,c);
+    max = cs.length;
+    return '<div class="pick'+(q?' on':'')+'">'+cardHTML(c,'sm xs')+'<div class="meta"><b>'+esc(CARD[c].name)+'</b><small class="mono">'+c+'</small> <small>· '+max+' disp.</small><div class="conds">'+condList(cs)+(mn?' <small>min. '+mn+'</small>':'')+'</div>'+(tag?'<span class="tag">'+tag+'</span>':'')+'</div>'+
       '<div class="stepper" role="group" aria-label="Quantità '+esc(CARD[c].name)+'"><button data-a="msel" data-k="'+k+'" data-o="'+o+'" data-d="-1" aria-label="Meno"'+(q<=0?' disabled':'')+'>−</button><output>'+q+'</output><button data-a="msel" data-k="'+k+'" data-o="'+o+'" data-d="1" data-max="'+max+'" aria-label="Più"'+(q>=max?' disabled':'')+'>+</button></div></div>';
   };
   var giveFirst = allGive.filter(function(c){return wants(o,c)}), giveRest = allGive.filter(function(c){return !wants(o,c)});
@@ -1878,13 +1975,13 @@ function openComposer(o, opt){
   var method = opt.method || (p ? p.method : (U(u).pref==='spedizione' || U(o).pref==='spedizione' ? 'spedizione' : 'mano'));
   var place = opt.place != null ? opt.place : (p ? p.place : (method==='mano' ? (zoneOf(o)||zoneOf(u)||'') : 'Spedizione tracciata'));
   var note = p ? p.note : '';
-  var giveIds = CARDS.map(function(c){return c.id}).filter(function(c){return avail(u,c,exceptPid)>0 || d['g:'+c]});
-  var takeIds = CARDS.map(function(c){return c.id}).filter(function(c){return avail(o,c,exceptPid)>0 || d['t:'+c]});
+  var giveIds = CARDS.map(function(c){return c.id}).filter(function(c){return availFor(u,c,o,exceptPid).length>0 || d['g:'+c]});
+  var takeIds = CARDS.map(function(c){return c.id}).filter(function(c){return availFor(o,c,u,exceptPid).length>0 || d['t:'+c]});
   giveIds.sort(function(a,b){return (wants(o,b)?1:0)-(wants(o,a)?1:0)}); takeIds.sort(function(a,b){return (wants(u,b)?1:0)-(wants(u,a)?1:0)});
   var title = opt.mode==='counter' ? 'Controproposta a '+U(o).nick : opt.mode==='edit' ? 'Modifica proposta' : 'Proposta a '+U(o).nick;
   function row(side, c){
-    var max = side==='g' ? avail(u,c,exceptPid) : avail(o,c,exceptPid), q = d[side+':'+c]||0, tag = side==='g' ? (wants(o,c)?'Cerca questa carta':'') : (wants(u,c)?'Nella tua wishlist':'');
-    return '<div class="pick'+(q?' on':'')+'" data-row="'+side+':'+c+'">'+cardHTML(c,'sm xs')+'<div class="meta"><b>'+esc(CARD[c].name)+'</b><small class="mono">'+c+'</small> <small>· '+max+' disp.</small>'+(tag?'<br><span class="tag">'+tag+'</span>':'')+'</div>'+
+    var cs = side==='g' ? availFor(u,c,o,exceptPid) : availFor(o,c,u,exceptPid), max = cs.length, q = d[side+':'+c]||0, tag = side==='g' ? (wants(o,c)?'Cerca questa carta':'') : (wants(u,c)?'Nella tua wishlist':'');
+    return '<div class="pick'+(q?' on':'')+'" data-row="'+side+':'+c+'">'+cardHTML(c,'sm xs')+'<div class="meta"><b>'+esc(CARD[c].name)+'</b><small class="mono">'+c+'</small> <small>· '+max+' disp.</small><div class="conds">'+condList(cs)+'</div>'+(tag?'<span class="tag">'+tag+'</span>':'')+'</div>'+
       '<div class="stepper"><button type="button" data-cs="'+side+':'+c+'" data-d="-1" aria-label="Meno '+esc(CARD[c].name)+'">−</button><output>'+q+'</output><button type="button" data-cs="'+side+':'+c+'" data-d="1" data-max="'+max+'" aria-label="Più '+esc(CARD[c].name)+'">+</button></div></div>';
   }
   var body = (opt.mode==='counter' ? '<div class="notice info" style="margin-bottom:14px">La controproposta sostituisce la versione v'+p.ver+'. '+esc(U(o).nick)+' potrà accettarla, rifiutarla o rispondere a sua volta.</div>' : '')+
@@ -2055,7 +2152,7 @@ function propHTML(m, u, c){
     return '<div class="prop old" data-pid="'+p.id+'"><small>'+esc(U(author).nick)+' · Proposta v'+m.ver+' · <b>sostituita dalla v'+p.ver+'</b>'+(v?' · '+v.lines.length+' righe':'')+'</small></div>';
   }
   var s = statusLabel(p,u), give = linesFrom(p,u), take = linesTo(p,u);
-  var li = function(ls){ return '<ul>'+ls.map(function(l){return '<li>'+cardHTML(l.card,'sm xs')+'<span>'+(l.qty>1?l.qty+'× ':'')+esc(CARD[l.card].name)+'</span></li>'}).join('')+'</ul>'; };
+  var li = function(ls){ return '<ul>'+ls.map(function(l){return '<li>'+cardHTML(l.card,'sm xs')+'<span>'+(l.qty>1?l.qty+'× ':'')+esc(CARD[l.card].name)+(l.conds?' '+condList(l.conds):'')+'</span></li>'}).join('')+'</ul>'; };
   var acts = [];
   var B = function(a, label, cls){ return '<button class="btn sm '+(cls||'')+'" data-a="'+a+'" data-pid="'+p.id+'">'+label+'</button>'; };
   if(p.status==='inviata'){
@@ -2365,7 +2462,9 @@ VIEWS.scan = function(){
     var pick = SC.pick;
     h += '<div class="panel" style="margin-top:12px"><h3>'+(SC.phase==='manual'?'Compila a mano':'Conferma e salva')+'</h3>'+(SC.phase==='manual'?'<p class="note" style="margin-top:6px">'+esc(SC.msg||'Riconoscimento automatico non disponibile nella demo locale per le tue foto: scegli la carta dall’elenco. Non associamo mai risultati casuali a una foto.')+'</p>':'')+
       '<form data-f="sc-save" style="margin-top:12px"><label class="field"><span>Carta</span><select class="inp" name="card" required><option value="">Scegli…</option>'+cardOptions(pick||'')+'</select></label>'+variantFields(SC.read&&SC.read.lang||'EN','UNL','NM')+
-      '<p class="note" style="margin:-4px 0 12px">Edizione e condizione non si deducono in modo affidabile da una foto: controllale tu.</p><div class="row wrap"><button class="btn primary" type="submit">Salva nell’album</button><button class="btn" type="button" data-a="sc-reset">Scansiona un’altra</button></div></form></div>';
+      '<p class="note" style="margin:-4px 0 12px">Edizione e condizione non si deducono in modo affidabile da una foto: controllale tu.</p>'+
+      '<label class="check"><input type="checkbox" name="trade" checked> <span><b>Disponibile per lo scambio</b><br><small>Chi la cerca la vede nel tuo profilo, con la condizione che hai scelto.</small></span></label>'+
+      '<div class="row wrap"><button class="btn primary" type="submit">Salva nel profilo</button><button class="btn" type="button" data-a="sc-reset">Scansiona un’altra</button></div></form></div>';
   }
   if(SC.phase==='idle' || SC.phase==='camera'){
     h += '<div class="panel"><h3>Inserimento manuale</h3><p class="note" style="margin:6px 0 12px">Sempre disponibile, anche senza fotocamera.</p><form data-f="sc-manual"><label class="field"><span>Nome o codice</span><input class="inp" name="q" placeholder="Es. Dark Magician o LOB-EN005" autocomplete="off" required></label><button class="btn" type="submit">Cerca nel catalogo</button></form></div>';
@@ -2496,6 +2595,18 @@ function selfTest(){
     ok(y.status==='conclusa' && owned('mala','LOB-119')===1, 'Ritirata la segnalazione, lo scambio si conclude');
     S.users.mala.blocked.push('dario');
     ok(!matchesFor('mala').list.some(function(m){return m.uid==='dario'}), 'Profili bloccati esclusi dagli abbinamenti');
+    /* Condizioni */
+    S = seed(); sweep();
+    S.users.mala.wmin = {'LOB-005':'NM'};
+    var cErr=''; try{ createProposal('mala','luna',[{from:'mala',to:'luna',card:'MRD-071',qty:1},{from:'luna',to:'mala',card:'LOB-005',qty:1}],{method:'mano',place:'Mondovì'}); }catch(e){ cErr=e.message; }
+    ok(computeMatch('mala','luna').take.indexOf('LOB-005')<0 && /NM o migliore/.test(cErr), 'Condizione minima: la copia EX di Luna è esclusa se MALA chiede almeno NM');
+    S.users.mala.wmin = {};
+    var cp = createProposal('mala','luna',[{from:'mala',to:'luna',card:'MRD-071',qty:1},{from:'luna',to:'mala',card:'LOB-005',qty:1}],{method:'mano',place:'Mondovì'});
+    acceptProposal(cp.id,'luna'); confirmDelivery(cp.id,'mala'); confirmDelivery(cp.id,'luna');
+    ok(cp.lines[1].conds.join()==='EX' && S.users.mala.inv.some(function(i){return i.card==='LOB-005' && i.cond==='EX'}), 'La condizione dichiarata (EX) arriva nell’album di chi riceve');
+    var nc = CARDS.filter(function(x){return owned('mala',x.id)===0})[0].id;
+    addCopies('mala',nc,1,'EN','UNL','PL'); addCopies('mala',nc,1,'EN','UNL','LP'); S.users.mala.cfg[nc] = {keep:'PL'};
+    ok(availConds('mala',nc).join()==='LP', 'Copia scansionata disponibile, quella che avevi resta protetta');
     var an = analyzeCSV('mala', testCSV(400));
     ok(an.rows.length===400 && an.ok===400, 'CSV di prova: 400 righe valide');
     var t0 = performance.now(); applyCSV('mala', an, 'add'); var ms = performance.now()-t0;
@@ -2612,6 +2723,7 @@ var A = {
   'af-clear': function(el){ var k = el.dataset.k; if(k==='st') AF.st='all'; else AF[k]=''; render(); },
   'af-reset': function(){ AF.st='all'; AF.rar=AF.lang=AF.cond=AF.ed=''; AF.q=''; closeSheet(true,true); if(location.hash.indexOf('st=')>=0) nav('#/album/'+AF.set); else render(); },
   'add-open': function(el){ addSheet(el.dataset.c); },
+  'cond-help': function(){ condLegend(); },
   'csv-open': function(){ csvSheet(); },
   'csv-export': function(){ download('missing-album-'+me().nick+'.csv', exportCSV(S.me), 'text/csv;charset=utf-8'); },
   'wish': function(el){ var c = el.dataset.c, w = me().wish, i = w.indexOf(c); if(i>=0) w.splice(i,1); else w.push(c); commit(i>=0?'Rimossa dalla wishlist.':'Aggiunta alla wishlist: la cerchiamo negli album degli altri.'); },
@@ -2792,9 +2904,24 @@ var F = {
   'sc-save': function(f){
     var c = f.card.value; if(!CARD[c]){ toast('Scegli la carta prima di salvare.','bad'); return; }
     var q = Number(f.qty.value); if(!(q>=1 && q<=9999 && Math.floor(q)===q)){ toast('Quantità non valida.','bad'); return; }
-    addCopies(S.me, c, q, f.lang.value, f.ed.value, f.cond.value); SC.session.unshift(c);
+    var x = me(), prevOff = offerable(S.me,c), k = x.cfg[c] || {}, cond = f.cond.value;
+    var prev = x.inv.filter(function(i){return i.card===c}).map(function(i){return i.cond}).sort(function(a,b){return condRank(a)-condRank(b)});
+    addCopies(S.me, c, q, f.lang.value, f.ed.value, cond); SC.session.unshift(c);
+    if(f.trade.checked){
+      /* La carta appena scansionata va a disposizione: anche se è l’unica copia. */
+      if(k.offer!=null && k.offer!=='') k.offer = prevOff + q;
+      x.cfg[c] = k;
+      /* Resta protetta la copia che avevi già; se non ne avevi, la nuova è subito disponibile. */
+      if(prev.length && !k.allowLast) k.keep = prev[0];
+      else if(!prev.length) k.allowLast = true;
+    } else { k.offer = prevOff; x.cfg[c] = k; }
     SC.phase='idle'; SC.img=null; SC.steps=[]; SC.cands=[]; SC.pick=null; SC.read=null;
-    commit(plural(q,'copia','copie')+' di '+CARD[c].name+' salvate. Puoi scansionare la prossima.','ok',{label:'Apri scheda',fn:function(){ nav('#/card/'+c); }});
+    var seekers = Object.keys(S.users).filter(function(y){ return y!==S.me && wants(y,c) && !isBlocked(S.me,y) && !U(y).suspended; });
+    var ok = seekers.filter(function(y){ return condOk(cond, wishMin(y,c)); });
+    var msg = plural(q,'copia','copie')+' di '+CARD[c].name+' ('+cond+')'+(q===1?' salvata':' salvate')+(f.trade.checked?(q===1?' e disponibile per lo scambio':' e disponibili per lo scambio'):' nell’album, non offert'+(q===1?'a':'e'))+'.';
+    if(f.trade.checked && ok.length) msg += ' '+(ok.length===1?U(ok[0]).nick+' la cerca':ok.length+' persone la cercano')+'.';
+    else if(f.trade.checked && seekers.length) msg += ' Chi la cerca chiede una condizione migliore.';
+    commit(msg,'ok',{label:ok.length&&f.trade.checked?'Vedi chi la cerca':'Apri scheda',fn:function(){ nav('#/card/'+c); }});
   },
   'sc-manual': function(f){
     var q = f.q.value.trim(), cs = CARDS.filter(function(c){return matchesQuery(c,q)});
@@ -2804,6 +2931,7 @@ var F = {
   }
 };
 var IN = {
+  'wmin': function(el){ var x = me(), c = el.dataset.c; x.wmin = x.wmin || {}; if(el.value) x.wmin[c] = el.value; else delete x.wmin[c]; commit(el.value ? 'Accetti '+CARD[c].name+' solo in '+CONDS[el.value]+' o migliore.' : 'Accetti '+CARD[c].name+' in qualsiasi condizione.'); },
   'album-q': function(el){ AF.q = el.value; var b = $('#album-body'); if(b) b.innerHTML = albumBody(); },
   'chat-q': function(el){ chatQ = el.value; var l = $('#conv-list'); var r = parseRoute(); if(l) l.innerHTML = convListHTML(S.me, r.parts[1], chatQ); },
   'draft': function(el){ drafts[el.dataset.c] = el.value; autoGrow(el); },
@@ -2837,7 +2965,9 @@ function boot(){
   });
   var onIn = function(e){ var el = e.target.closest && e.target.closest('[data-in]'); if(!el) return; var n = el.getAttribute('data-in'); if(IN[n]) IN[n](el, e); };
   document.addEventListener('input', function(e){ var t = e.target; if(t.type==='checkbox' || t.type==='file' || t.tagName==='SELECT') return; onIn(e); });
-  document.addEventListener('change', function(e){ var t = e.target; if(t.type==='checkbox' || t.type==='file' || t.tagName==='SELECT') onIn(e); });
+  document.addEventListener('change', function(e){ var t = e.target;
+    if(t.type==='radio' && t.name==='cond'){ var fs = t.closest('.condpick'), d = fs && fs.querySelector('.cp-desc'); if(d) d.innerHTML = '<b>'+esc(CONDS[t.value])+'.</b> '+esc(COND_INFO[t.value]); }
+    if(t.type==='checkbox' || t.type==='file' || t.tagName==='SELECT') onIn(e); });
   document.addEventListener('keydown', function(e){
     if(e.key==='Escape' && sheetState){ closeSheet(); return; }
     if(e.key==='Escape'){ var lb = $('.lightbox'); if(lb) lb.remove(); }
