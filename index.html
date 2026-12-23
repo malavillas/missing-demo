@@ -306,6 +306,17 @@ th{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;lett
 .pick .meta b{display:block;font-size:14.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pick .meta small{font-size:12.5px}
 .pick .tag{color:var(--ac);font-size:12px;font-weight:700}
+.valbar{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--s2);border:1px solid var(--line)}
+.valbar .vb-row{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;flex-wrap:wrap}
+.valbar .vb{height:6px;border-radius:99px;background:var(--info);margin:8px 0 6px;overflow:hidden}
+.valbar .vb i{display:block;height:100%;background:var(--ac)}
+.valbar .vb-warn{color:var(--warn);font-size:13px;margin:0}
+.valbar .vb-ok{color:var(--ok);font-size:13px;margin:0}
+.valbar .vb-note{color:var(--mut);font-size:12px;margin:6px 0 0}
+.valbar.compact{margin:8px 0 4px}
+.vtable{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.vtable span{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:10px;background:var(--s2);border:1px solid var(--line);font-size:13px}
+.vtable span.mine{border-color:rgba(192,250,98,.55);background:rgba(192,250,98,.06)}
 .cb{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:20px;padding:0 6px;border-radius:6px;font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;color:#10140c;vertical-align:middle}
 .c-MT{--cc:#7ef0c0}.c-NM{--cc:#9fe870}.c-EX{--cc:#d4ec6a}.c-GD{--cc:#ffd166}.c-LP{--cc:#ffb070}.c-PL{--cc:#ff8f7a}.c-PO{--cc:#d98aa0}.cb{background:var(--cc)}
 .conds{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px}
@@ -894,6 +905,37 @@ function condList(conds){
   var n = {}; conds.forEach(function(x){ n[x]=(n[x]||0)+1; });
   return COND_ORDER.filter(function(x){return n[x]}).map(function(x){ return condBadge(x)+(n[x]>1?'<small>×'+n[x]+'</small>':''); }).join(' ');
 }
+/* Valore indicativo.
+   Demo: valori di ESEMPIO ricavati dalla rarità, non prezzi reali.
+   Online: prezzo della stampa esatta da YGOPRODeck, in cache per 24 ore.
+   La condizione applica una stima (i prezzi di riferimento sono per copie Near Mint). */
+var COND_F = {MT:1.1,NM:1,EX:0.85,GD:0.7,LP:0.6,PL:0.45,PO:0.3};
+var RAR_BASE = {C:0.15,R:0.4,SR:1.2,UR:3.5,ScR:9};
+var VAL_NOTE = 'Valori di esempio, non reali. Online arrivano da YGOPRODeck (prezzo della stampa, con data) e tengono conto della condizione.';
+function baseValue(c){ var k = CARD[c]; if(!k) return 0; return Math.round(RAR_BASE[k.rar]*(0.6 + (hash(c)%120)/100)*100)/100; }
+function valueOf(c, cond){ return Math.round(baseValue(c)*(COND_F[cond]||1)*100)/100; }
+function eur(v){ return Number(v).toLocaleString('it-IT',{style:'currency',currency:'EUR'}); }
+function linesValue(lines, u){
+  var give = 0, take = 0;
+  lines.forEach(function(l){
+    var cs = l.conds && l.conds.length===l.qty ? l.conds : availFor(l.from,l.card,l.to).slice(0,l.qty);
+    while(cs.length < l.qty) cs = cs.concat(['NM']);
+    var v = sum(cs.map(function(cd){ return valueOf(l.card,cd); }));
+    if(l.from===u) give += v; else take += v;
+  });
+  return {give:give, take:take};
+}
+/* Barra di equilibrio: avvisa se una parte vale più di una volta e mezza l’altra. */
+function balanceHTML(lines, u, compact){
+  if(!lines.length) return '';
+  var v = linesValue(lines,u), hi = Math.max(v.give,v.take), lo = Math.min(v.give,v.take), warn = '';
+  if(hi >= 1 && lo < hi/1.5) warn = v.take > v.give ? 'Ricevi molto più di quanto dai: l’altra persona potrebbe non accettare.' : 'Dai molto più di quanto ricevi: valuta se chiedere un’altra carta.';
+  var pct = (v.give+v.take) ? Math.round(v.give/(v.give+v.take)*100) : 50;
+  return '<div class="valbar'+(compact?' compact':'')+'"><div class="vb-row"><span>Tu dai <b>~'+eur(v.give)+'</b></span><span>Tu ricevi <b>~'+eur(v.take)+'</b></span></div>'+
+    '<div class="vb" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'+
+    (warn ? '<p class="vb-warn">'+warn+'</p>' : '<p class="vb-ok">Valore equilibrato.</p>')+
+    (compact ? '<p class="vb-note">Valori indicativi di esempio</p>' : '<p class="vb-note">Valore indicativo, condizione inclusa. '+VAL_NOTE+'</p>')+'</div>';
+}
 function dupes(u, c){ return Math.max(0, owned(u,c)-1); }
 function wants(u, c){ var x=U(u); return !!x && x.wish.indexOf(c)>=0; }
 function isFav(u, c){ var x=U(u); return !!x && x.favs.indexOf(c)>=0; }
@@ -902,7 +944,9 @@ function setProgress(u, setId){
   var ids = setId==='ALL' ? CARDS.map(function(c){return c.id}) : SET[setId].cards;
   var have = ids.filter(function(c){return owned(u,c)>0}).length;
   return {have:have,total:ids.length,missing:ids.length-have,
-    dup: sum(ids.map(function(c){return dupes(u,c)})), av: sum(ids.map(function(c){return avail(u,c)}))};
+    dup: sum(ids.map(function(c){return dupes(u,c)})), av: sum(ids.map(function(c){return avail(u,c)})),
+    val: sum(U(u).inv.filter(function(i){return ids.indexOf(i.card)>=0}).map(function(i){return i.qty*valueOf(i.card,i.cond)})),
+    valAv: sum(ids.map(function(c){ return sum(availConds(u,c).map(function(cd){return valueOf(c,cd)})); }))};
 }
 function addCopies(u, c, qty, lang, ed, cond){
   var x = U(u); lang=lang||'EN'; ed=ed||'UNL'; cond=cond||'NM';
@@ -1749,7 +1793,7 @@ VIEWS.album = function(r){
     '<p class="note">'+(AF.set==='ALL'?'Selezione demo di 36 carte da 3 espansioni.':'Selezione demo di 12 carte · '+SET[AF.set].year+' · catalogo illustrativo')+'</p>'+
     '<nav class="seg set-tabs" aria-label="Espansioni">'+tabs+'</nav>'+
     '<div style="margin-top:16px"><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+pr.total+'" aria-valuenow="'+pr.have+'" aria-label="Completamento album"><i style="width:'+Math.round(pr.have/pr.total*100)+'%"></i></div>'+
-    '<div class="stats"><span><b>'+pr.have+' su '+pr.total+'</b> possedute</span><span><b>'+pr.missing+'</b> '+(pr.missing===1?'mancante':'mancanti')+'</span><span><b>'+pr.dup+'</b> '+(pr.dup===1?'doppione':'doppioni')+'</span><span><b>'+pr.av+'</b> '+(pr.av===1?'disponibile':'disponibili')+' per lo scambio</span></div></div>'+
+    '<div class="stats"><span><b>'+pr.have+' su '+pr.total+'</b> possedute</span><span><b>'+pr.missing+'</b> '+(pr.missing===1?'mancante':'mancanti')+'</span><span><b>'+pr.dup+'</b> '+(pr.dup===1?'doppione':'doppioni')+'</span><span><b>'+pr.av+'</b> '+(pr.av===1?'disponibile':'disponibili')+' per lo scambio</span><span><b>~'+eur(pr.val)+'</b> valore indicativo · <b>~'+eur(pr.valAv)+'</b> in scambio <small class="mut">(esempio)</small></span></div></div>'+
     '<div class="toolbar"><input class="inp" id="album-q" type="search" data-in="album-q" placeholder="Cerca per nome o codice, es. LOB-005" value="'+esc(AF.q)+'" aria-label="Cerca nell’album per nome o codice" autocomplete="off">'+
     '<button class="btn" data-a="af-open">'+ic('filter')+'Filtri'+(nF?' · '+nF:'')+'</button>'+
     '<div class="seg" role="group" aria-label="Vista"><button type="button" data-a="af-view" data-v="binder" aria-pressed="'+(AF.view==='binder')+'" aria-label="Vista raccoglitore">'+ic('grid','style="width:18px;height:18px"')+'</button><button type="button" data-a="af-view" data-v="list" aria-pressed="'+(AF.view==='list')+'" aria-label="Vista elenco">'+ic('list','style="width:18px;height:18px"')+'</button></div>'+
@@ -1843,19 +1887,14 @@ VIEWS.card = function(r){
       '<label class="check"><input type="checkbox" name="allowLast"'+(k.allowLast?' checked':'')+'> <span><b>Offri anche l’ultima copia</b><br><small>Disattivato di base: l’ultima copia resta nel tuo album.</small></span></label>'+
       '<button class="btn" type="submit">Salva disponibilità</button></form></div>';
   }
-  /* Valore */
-  var pr = S.prices.filter(function(p){return p.card===id});
-  h += '<div class="sec"><h2>Valore</h2></div><div class="panel">';
-  if(pr.length){
-    h += '<div class="table-wrap"><table><thead><tr><th>Importo</th><th>Tipo</th><th>Fonte</th><th>Data</th><th>Stampa</th><th>Lingua</th><th>Cond.</th></tr></thead><tbody>'+pr.map(function(p){
-      return '<tr><td><b>'+Number(p.eur).toLocaleString('it-IT',{style:'currency',currency:'EUR'})+'</b></td><td>'+esc(p.type)+'</td><td>'+esc(p.source)+' <small>(inserito da '+esc(U(p.by)?U(p.by).nick:'utente')+')</small></td><td>'+esc(p.date)+'</td><td class="mono">'+esc(p.print)+'</td><td>'+esc(p.lang)+'</td><td>'+esc(p.cond)+'</td></tr>';
-    }).join('')+'</tbody></table></div><p class="note" style="margin-top:10px">Valori inseriti manualmente, non verificati. Stime, offerte e vendite concluse non sono confrontabili tra loro.</p>';
-  } else {
-    h += '<p style="font-size:18px;font-weight:700">Valore non disponibile</p><p class="note" style="margin-top:6px">La demo non contiene quotazioni: nessun prezzo viene inventato. Nella versione online i valori arrivano solo da fonti autorizzate, con fonte, data, stampa, lingua e condizione.</p>';
-  }
+  /* Valore indicativo */
+  h += '<div class="sec"><h2>Valore indicativo</h2><span class="chip warn">Esempio</span></div><div class="panel">'+
+    '<p style="font-size:22px;font-weight:800">~'+eur(valueOf(id,'NM'))+' <small class="mut" style="font-size:14px;font-weight:600">in Near Mint</small></p>'+
+    '<div class="vtable">'+COND_ORDER.map(function(k){ return '<span'+(items.some(function(i){return i.cond===k})?' class="mine"':'')+'>'+condBadge(k)+' ~'+eur(valueOf(id,k))+'</span>'; }).join('')+'</div>'+
+    (items.length ? '<p class="note" style="margin-top:8px">Le tue copie valgono circa <b>'+eur(sum(items.map(function(i){return i.qty*valueOf(id,i.cond)})))+'</b> (evidenziate le condizioni che hai).</p>' : '')+
+    '<p class="note" style="margin-top:8px">'+VAL_NOTE+' Per il prezzo reale controlla Cardmarket.</p>';
   h += '<div class="row wrap" style="margin-top:12px"><a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.cardmarket.com/it/YuGiOh/Products/Search?searchString='+encodeURIComponent(c.name)+'">'+ic('ext')+'Cerca su Cardmarket</a>'+
-    '<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.db.yugioh-card.com/yugiohdb/">'+ic('ext')+'Database ufficiale Konami</a>'+
-    '<button class="btn sm" data-a="price-open" data-c="'+id+'">'+ic('plus')+'Annota un valore</button></div><p class="note" style="margin-top:8px">I link esterni si aprono solo con connessione internet.</p></div>';
+    '<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.db.yugioh-card.com/yugiohdb/">'+ic('ext')+'Database ufficiale Konami</a></div><p class="note" style="margin-top:8px">I link esterni si aprono solo con connessione internet.</p></div>';
   /* Persone */
   var others = Object.keys(S.users).filter(function(x){return x!==u && !isBlocked(u,x) && !U(x).suspended});
   var has = others.filter(function(x){return avail(x,id)>0}), myMin = wishMin(u,id);
@@ -2043,17 +2082,7 @@ function openComposer(o, opt){
       };
     }});
 }
-function valueCompare(lines){
-  if(!lines.length) return '';
-  var pick = function(c){ return S.prices.filter(function(p){return p.card===c}).sort(function(a,b){return b.date<a.date?-1:1})[0]; };
-  var ps = lines.map(function(l){ return pick(l.card); });
-  var ok = ps.every(Boolean) && ps.every(function(p){ return p.type===ps[0].type && p.lang===ps[0].lang && p.cond===ps[0].cond; });
-  if(!ok) return '<p class="note" style="margin-top:6px">Confronto valori non disponibile: servono valori dello stesso tipo, lingua e condizione per tutte le carte selezionate.</p>';
-  var u = S.me, give = 0, take = 0;
-  lines.forEach(function(l,i){ var v = Number(ps[i].eur)*l.qty; if(l.from===u) give+=v; else take+=v; });
-  var f = function(v){ return v.toLocaleString('it-IT',{style:'currency',currency:'EUR'}); };
-  return '<p class="note" style="margin-top:6px">Confronto su valori annotati ('+esc(ps[0].type)+', '+esc(ps[0].lang)+', '+esc(ps[0].cond)+'): tu dai '+f(give)+' · tu ricevi '+f(take)+'. Dati non verificati.</p>';
-}
+function valueCompare(lines){ return balanceHTML(lines, S.me); }
 
 /* =========================================================================
    CHAT
@@ -2182,6 +2211,7 @@ function propHTML(m, u, c){
   return '<div class="prop'+(FINAL[p.status]?'':' live')+'" data-pid="'+p.id+'" id="prop-'+p.id+'">'+
     '<div class="ph"><span class="label">'+esc(U(author).nick)+' · Proposta v'+p.ver+'</span>'+chip(s.t,s.k)+'</div>'+
     '<div class="pc"><div><span class="label mut">Tu dai</span>'+li(give)+'</div><div><span class="label">Tu ricevi</span>'+li(take)+'</div></div>'+
+    balanceHTML(p.lines, u, true)+
     '<p class="pm">'+(p.method==='mano'?'🤝 A mano':'📦 Spedizione')+(p.place?' · '+esc(p.place):'')+(p.status==='inviata'?' · scade il '+fmtDate(p.expires):'')+'</p>'+
     (p.note?'<p class="pm">“'+esc(p.note)+'”</p>':'')+confs+
     (p.status==='contestata' && p.dispute ? '<p class="notice bad" style="margin-top:10px">Problema segnalato da '+esc(U(p.dispute.by).nick)+': '+esc(p.dispute.text)+'. Album non aggiornati finché la segnalazione è aperta.</p>' : '')+
