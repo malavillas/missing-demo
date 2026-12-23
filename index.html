@@ -443,6 +443,13 @@ th{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;lett
 .viewfinder .guide{position:absolute;left:50%;top:50%;width:58%;aspect-ratio:59/86;transform:translate(-50%,-50%);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.45);pointer-events:none}
 .viewfinder .guide::before,.viewfinder .guide::after{content:"";position:absolute;inset:-2px;border-radius:16px;border:2px solid var(--ac);clip-path:polygon(0 0,22% 0,22% 3px,3px 3px,3px 16%,0 16%,0 84%,3px 84%,3px calc(100% - 3px),22% calc(100% - 3px),22% 100%,78% 100%,78% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 84%,100% 84%,100% 16%,calc(100% - 3px) 16%,calc(100% - 3px) 3px,78% 3px,78% 0,100% 0,100% 100%,0 100%)}
 .viewfinder .guide::after{clip-path:none;border:1px dashed rgba(192,250,98,.35)}
+.viewfinder .codezone{position:absolute;left:56%;right:4%;top:69%;height:8%;border:1.5px dashed rgba(192,250,98,.85);border-radius:6px;display:flex;align-items:flex-end;justify-content:center}
+.viewfinder .codezone span{position:absolute;bottom:calc(100% + 3px);right:0;font:700 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ac);background:rgba(10,11,12,.7);padding:2px 5px;border-radius:4px;white-space:nowrap}
+.sc-tips{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--s2);border:1px solid var(--line);font-size:13.5px}
+.sc-tips ol{margin:8px 0 0;padding-left:20px;display:grid;gap:5px;color:var(--mut)}
+.sc-tips ol b{color:var(--fg)}
+.sc-tips.failed{background:rgba(255,209,102,.07);border-color:rgba(255,209,102,.35)}
+.sc-tips.failed > b{color:var(--warn)}
 .viewfinder .hint{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;text-align:center;font-size:13px;padding:8px 10px;border-radius:12px;background:rgba(10,11,12,.75);color:var(--fg)}
 .viewfinder .scanline{position:absolute;left:21%;right:21%;height:2px;background:var(--ac);box-shadow:0 0 18px var(--ac);top:20%;animation:scan 1.4s ease-in-out infinite alternate;z-index:2}
 @keyframes scan{to{top:78%}}
@@ -2435,39 +2442,58 @@ var SC = {phase:'idle', stream:null, img:null, sample:0, cands:[], pick:null, st
 var SAMPLES = [
   {card:'SDK-001', ocr:'SDK-EN001', name:'Blue-Eyes White Dragon', lang:'EN', glare:false, note:'Codice letto con sicurezza. Stesso nome anche in LOB-001: scegli la stampa giusta.'},
   {card:'MRD-071', ocr:'MRD-EN071', name:'Kuriboh', lang:'EN', glare:true, note:'Riflesso rilevato sulla parte alta: il codice è leggibile, ma controlla la condizione.'},
-  {card:null, ocr:'', name:'', lang:'', glare:true, note:'Foto non leggibile: codice e nome non riconosciuti. Compila a mano.'}
+  {card:null, ocr:'', name:'', lang:'', glare:true, note:'Codice non leggibile: troppi riflessi.'}
 ];
 function stopCamera(){ if(SC.stream){ try{ SC.stream.getTracks().forEach(function(t){t.stop()}); }catch(e){} SC.stream = null; } }
 window.addEventListener('hashchange', function(){ if(!/^#\/scan/.test(location.hash)) stopCamera(); });
 document.addEventListener('visibilitychange', function(){ if(document.hidden) stopCamera(); });
+/* Consigli per una foto leggibile: sotto il mirino e, più evidenti, quando la lettura non riesce. */
+function scanTips(failed){
+  var t = [
+    ['Una carta alla volta','dritta, che riempia la sagoma'],
+    ['Codice nitido','è sotto l’illustrazione, a destra (es. LOB-EN005): deve stare nel riquadro tratteggiato'],
+    ['Luce diffusa, niente flash','se la bustina o il toploader riflette, togli la carta'],
+    ['Telefono parallelo alla carta','non inclinato; tieni fermo un istante prima di scattare'],
+    ['Sfondo scuro e uniforme','aiuta a staccare i bordi della carta']];
+  return '<div class="sc-tips'+(failed?' failed':'')+'"><b>'+(failed?'Prima di rifare la foto controlla':'Come fare la foto')+'</b><ol>'+t.map(function(x){return '<li><b>'+esc(x[0])+'</b> · '+esc(x[1])+'</li>'}).join('')+'</ol></div>';
+}
 VIEWS.scan = function(){
   var u = S.me;
   var vf = '';
-  if(SC.phase==='camera') vf = '<video id="sc-video" playsinline muted autoplay></video><div class="guide"></div><div class="hint">Una carta alla volta, dritta, senza riflessi. Riempi la sagoma.</div>';
-  else if(SC.img) vf = '<img src="'+SC.img+'" alt="Foto della carta da riconoscere"><div class="guide"></div>'+(SC.phase==='working'?'<div class="scanline"></div>':'');
-  else vf = '<div class="guide"></div><div style="position:relative;z-index:2;text-align:center;color:var(--mut);padding:20px">'+ic('camera','style="width:42px;height:42px;color:var(--ac)"')+'<p style="margin-top:8px">Inquadra la carta dentro la sagoma<br><small>oppure carica una foto o prova l’esempio</small></p></div>';
+  var guide = '<div class="guide"><div class="codezone"><span>codice qui</span></div></div>';
+  if(SC.phase==='camera') vf = '<video id="sc-video" playsinline muted autoplay></video>'+guide+'<div class="hint">Riempi la sagoma. Il codice deve stare nel riquadro tratteggiato.</div>';
+  else if(SC.img) vf = '<img src="'+SC.img+'" alt="Foto della carta da riconoscere">'+guide+(SC.phase==='working'?'<div class="scanline"></div>':'');
+  else vf = guide+'<div style="position:relative;z-index:2;text-align:center;color:var(--mut);padding:20px">'+ic('camera','style="width:42px;height:42px;color:var(--ac)"')+'<p style="margin-top:8px">Inquadra la carta dentro la sagoma<br><small>oppure carica una foto o prova l’esempio</small></p></div>';
   var h = '<p class="label">Scanner · Yu-Gi-Oh! TCG</p><h1 style="margin:8px 0 14px">Scansiona una carta</h1><div class="scan-grid"><div>'+
     '<div class="viewfinder" id="vf">'+vf+'</div>'+
     '<div class="row wrap" style="margin-top:12px;gap:8px">'+
     (SC.phase==='camera' ? '<button class="btn primary" data-a="sc-shot" style="flex:1">'+ic('camera')+'Scatta</button><button class="btn" data-a="sc-stop">Chiudi fotocamera</button>' :
       '<button class="btn primary" data-a="sc-sample" style="flex:1 1 100%">Prova una carta di esempio</button><button class="btn" data-a="sc-cam" style="flex:1">'+ic('camera')+'Fotocamera</button><label class="btn" style="flex:1">'+ic('image')+'Carica foto<input class="sr" type="file" accept="image/*" data-in="sc-file"></label>')+
     '</div>'+(SC.err?'<div class="notice bad" role="alert" style="margin-top:12px">'+esc(SC.err)+'</div>':'')+
-    '<p class="note" style="margin-top:10px">La foto resta sul dispositivo. Consigli: luce diffusa, niente flash, carta fuori dal toploader se riflette.</p></div><div>';
+    (SC.phase==='idle' || SC.phase==='camera' ? scanTips(false) : '')+
+    '<p class="note" style="margin-top:10px">La foto resta sul dispositivo.</p></div><div>';
   if(SC.steps.length) h += '<div class="panel tight"><b>Analisi</b><ul class="steps">'+SC.steps.map(function(s){return '<li class="'+s.k+'"><i aria-hidden="true"></i>'+esc(s.t)+'</li>'}).join('')+'</ul></div>';
   if(SC.phase==='result' && SC.cands.length){
     h += '<div class="sec" style="margin-top:16px"><h2>Candidati</h2><span class="mut">conferma tu</span></div>'+(SC.read?'<p class="note" style="margin:-4px 0 10px">Letto: <span class="mono">'+esc(SC.read.code||'—')+'</span> · '+esc(SC.read.name||'nome non letto')+'</p>':'')+
       SC.cands.map(function(c){ return '<button class="cand" data-a="sc-pick" data-c="'+c.id+'" aria-pressed="'+(SC.pick===c.id)+'">'+cardHTML(c.id,'sm')+'<div class="grow"><b>'+esc(CARD[c.id].name)+'</b><br><small class="mono">'+c.id+'</small> <small>· '+esc(SET[CARD[c.id].set].name)+'</small><br><span class="conf">'+esc(c.why)+'</span></div></button>'; }).join('');
   }
+  if(SC.phase==='manual'){
+    h += '<div class="panel sc-fail" style="margin-top:12px"><h3>Non riesco a leggere il codice</h3><p class="note" style="margin-top:6px">'+esc(SC.msg||'Il codice non si legge nella foto.')+'</p>'+
+      '<form data-f="sc-manual" style="margin-top:12px"><label class="field"><span>Scrivi il codice che vedi sulla carta</span><input class="inp mono" name="q" placeholder="Es. LOB-EN005" autocomplete="off" autocapitalize="characters" spellcheck="false" required><small>Lo trovi sotto l’illustrazione, a destra. Va bene anche il nome della carta.</small></label>'+
+      '<div class="row wrap"><button class="btn primary" type="submit">Cerca la carta</button><button class="btn" type="button" data-a="sc-reset">Rifai la foto</button></div></form>'+
+      scanTips(true)+'</div>';
+  }
   if(SC.phase==='result' || SC.phase==='manual'){
     var pick = SC.pick;
-    h += '<div class="panel" style="margin-top:12px"><h3>'+(SC.phase==='manual'?'Compila a mano':'Conferma e salva')+'</h3>'+(SC.phase==='manual'?'<p class="note" style="margin-top:6px">'+esc(SC.msg||'Riconoscimento automatico non disponibile nella demo locale per le tue foto: scegli la carta dall’elenco. Non associamo mai risultati casuali a una foto.')+'</p>':'')+
+    h += (SC.phase==='manual' ? '<details class="panel" style="margin-top:12px"><summary class="link" style="min-height:40px;display:flex;align-items:center;cursor:pointer">Oppure scegli la carta dall’elenco</summary>' : '<div class="panel" style="margin-top:12px"><h3>Conferma e salva</h3>')+
       '<form data-f="sc-save" style="margin-top:12px"><label class="field"><span>Carta</span><select class="inp" name="card" required><option value="">Scegli…</option>'+cardOptions(pick||'')+'</select></label>'+variantFields(SC.read&&SC.read.lang||'EN','UNL','NM')+
       '<p class="note" style="margin:-4px 0 12px">Edizione e condizione non si deducono in modo affidabile da una foto: controllale tu.</p>'+
       '<label class="check"><input type="checkbox" name="trade" checked> <span><b>Disponibile per lo scambio</b><br><small>Chi la cerca la vede nel tuo profilo, con la condizione che hai scelto.</small></span></label>'+
-      '<div class="row wrap"><button class="btn primary" type="submit">Salva nel profilo</button><button class="btn" type="button" data-a="sc-reset">Scansiona un’altra</button></div></form></div>';
+      '<div class="row wrap"><button class="btn primary" type="submit">Salva nel profilo</button><button class="btn" type="button" data-a="sc-reset">Scansiona un’altra</button></div></form>'+(SC.phase==='manual'?'</details>':'</div>');
   }
-  if(SC.phase==='idle' || SC.phase==='camera'){
-    h += '<div class="panel"><h3>Inserimento manuale</h3><p class="note" style="margin:6px 0 12px">Sempre disponibile, anche senza fotocamera.</p><form data-f="sc-manual"><label class="field"><span>Nome o codice</span><input class="inp" name="q" placeholder="Es. Dark Magician o LOB-EN005" autocomplete="off" required></label><button class="btn" type="submit">Cerca nel catalogo</button></form></div>';
+  /* Inserimento manuale: compare solo se lo scanner non trova il codice (sopra) o se la fotocamera non è disponibile. */
+  if((SC.phase==='idle' || SC.phase==='camera') && SC.err){
+    h += '<div class="panel"><h3>Inserisci il codice a mano</h3><p class="note" style="margin:6px 0 12px">La fotocamera non è disponibile: scrivi il codice o il nome della carta.</p><form data-f="sc-manual"><label class="field"><span>Nome o codice</span><input class="inp" name="q" placeholder="Es. Dark Magician o LOB-EN005" autocomplete="off" required></label><button class="btn" type="submit">Cerca nel catalogo</button></form></div>';
   }
   if(SC.session.length) h += '<div class="sec"><h2>In questa sessione</h2><span class="mut">'+SC.session.length+'</span></div><div class="session-list">'+SC.session.map(function(c){return '<a href="#/card/'+c+'">'+cardHTML(c,'sm xs')+'</a>'}).join('')+'</div>';
   h += '</div></div>';
@@ -2495,7 +2521,7 @@ function runSample(){
     if(i===2) SC.steps[2] = s.ocr ? {t:'Letto “'+s.ocr+'” · “'+s.name+'”',k:'done'} : {t:'Codice e nome non leggibili',k:'fail'};
     if(i===3){
       if(s.card){ SC.cands = scanCandidates(s.ocr, s.name); SC.pick = SC.cands[0].id; SC.read = {code:s.ocr,name:s.name,lang:s.lang}; SC.steps[3] = {t:plural(SC.cands.length,'candidato trovato','candidati trovati')+'. '+s.note,k:'done'}; SC.phase='result'; }
-      else { SC.steps[3] = {t:s.note,k:'fail'}; SC.phase='manual'; SC.msg = 'Foto non leggibile: nessun candidato proposto. Riprova con più luce o compila a mano.'; }
+      else { SC.steps[3] = {t:s.note,k:'fail'}; SC.phase='manual'; SC.msg = 'Nella foto il codice non si legge (riflessi o sfocatura). Scrivilo qui sotto oppure rifai la foto seguendo i consigli.'; }
     }
     render(); i++; if(i<4) setTimeout(tick, 420);
   };
@@ -2512,9 +2538,10 @@ function sampleImage(s){
     g.fillStyle = 'rgba(8,9,10,.45)'; roundRect(g,-152,-232,304,52,10); g.fill();
     g.fillStyle = '#fbfbf7'; g.font = 'bold 26px Arial'; g.fillText(s.card ? c.name.slice(0,22) : '█▓▒░ ▒▓█', -138, -197);
     var ag = g.createRadialGradient(0,-10,10,0,-10,170); ag.addColorStop(0,'hsl('+(hue+10)+',70%,40%)'); ag.addColorStop(1,'hsl('+(hue+40)+',50%,8%)');
-    g.fillStyle = ag; roundRect(g,-152,-168,304,300,12); g.fill();
+    g.fillStyle = ag; roundRect(g,-152,-168,304,270,12); g.fill();
     g.strokeStyle = 'hsla('+(hue+40)+',80%,80%,.8)'; g.lineWidth = 3; g.beginPath(); for(var k=0;k<14;k++){ var a = Math.PI*k/7, r = k%2?40:95; g.lineTo(Math.cos(a)*r, -10+Math.sin(a)*r); } g.closePath(); g.stroke();
-    g.fillStyle = '#fbfbf7'; g.font = 'bold 22px monospace'; g.fillText(s.card ? s.ocr : '???-??', -150, 228);
+    g.fillStyle = '#fbfbf7'; g.font = 'bold 17px monospace'; g.textAlign = 'right'; g.fillText(s.card ? s.ocr : '???-??', 150, 126); g.textAlign = 'left';
+    g.fillStyle = 'rgba(8,9,10,.35)'; roundRect(g,-152,148,304,86,8); g.fill();
     g.restore();
     if(s.glare){ var gl = g.createRadialGradient(s.card?380:300, s.card?210:420, 10, s.card?380:300, s.card?210:420, s.card?190:320); gl.addColorStop(0,'rgba(255,255,255,.92)'); gl.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle = gl; g.fillRect(0,0,600,800); }
     if(!s.card){ g.filter = 'blur(6px)'; g.drawImage(cv,0,0); g.filter = 'none'; }
@@ -2541,7 +2568,7 @@ function photoToManual(dataUrl){
   stopCamera();
   SC.img = dataUrl; SC.cands = []; SC.pick = null; SC.read = null; SC.err = '';
   SC.steps = [{t:'Foto caricata e ricodificata sul dispositivo (metadati rimossi)',k:'done'},{t:'Riconoscimento automatico non disponibile nella demo locale',k:'warn'}];
-  SC.phase = 'manual'; SC.msg = 'Riconoscimento automatico non disponibile nella demo locale: confronta la foto e scegli la carta. Online leggiamo codice e nome con l’OCR e ti chiediamo sempre conferma.';
+  SC.phase = 'manual'; SC.msg = 'Nella demo le tue foto non vengono lette: scrivi il codice che vedi sulla carta. Online lo legge lo scanner e ti chiede sempre conferma.';
   render();
 }
 
@@ -2926,7 +2953,7 @@ var F = {
   'sc-manual': function(f){
     var q = f.q.value.trim(), cs = CARDS.filter(function(c){return matchesQuery(c,q)});
     stopCamera();
-    if(!cs.length){ SC.phase='manual'; SC.cands=[]; SC.pick=null; SC.msg='Nessuna carta trovata per “'+q+'”: scegli dall’elenco.'; SC.steps=[]; render(); return; }
+    if(!cs.length){ SC.phase='manual'; SC.cands=[]; SC.pick=null; SC.msg='Nessuna carta trovata per “'+q+'”. Controlla il codice (es. LOB-EN005) o scegli dall’elenco.'; SC.steps=[]; render(); return; }
     SC.phase='result'; SC.cands = cs.slice(0,6).map(function(c){return {id:c.id,why:c.prints.length?'Ristampa: esiste anche in '+c.prints.join(', '):'Corrisponde alla ricerca'}}); SC.pick = cs[0].id; SC.read = {code:normCode(q)||'',name:'',lang:/-IT\d/i.test(q)?'IT':'EN'}; SC.steps=[{t:'Ricerca manuale: '+plural(cs.length,'risultato','risultati'),k:'done'}]; SC.img=null; render();
   }
 };
