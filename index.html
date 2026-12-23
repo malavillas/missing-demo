@@ -2246,7 +2246,7 @@ function propHTML(m, u, c){
     '<details><summary>Cronologia e stato</summary>'+timelineHTML(p)+'</details></div>';
 }
 function autoGrow(ta){ ta.style.height='auto'; ta.style.height = Math.min(140, ta.scrollHeight+2)+'px'; }
-var PHONE_RE = /(\+?\d[\d\s.\-]{7,}\d)|(\b(via|viale|corso|piazza|strada)\s+[A-Za-zÀ-ÿ'.\s]+\s+\d+)/i;
+var PHONE_RE = /(\+?\d[\d\s.\-]{7,}\d)|(\b(via|viale|corso|piazza|strada)\s+[A-Za-zÀ-ÿ'.\s]+\s+\d+)|([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/i;
 function doSend(cid, payload){
   var c = convById(cid), u = S.me; if(!c) return;
   var m = {cid: payload.cid || uid('k'), from:u, ts:Date.now(), type:payload.type||'text', text:payload.text||'', img:payload.img, card:payload.card, status:'sending'};
@@ -2983,7 +2983,7 @@ var F = {
     if(!t) return;
     if(t.length>2000){ toast('Messaggio troppo lungo.','bad'); return; }
     var go = function(){ drafts[cid] = ''; ta.value=''; autoGrow(ta); doSend(cid,{type:'text',text:t}); };
-    if(PHONE_RE.test(t)) confirmBox('Stai condividendo dati personali?','Il messaggio sembra contenere un numero di telefono o un indirizzo. MISSIN IT. non li condivide mai automaticamente: inviali solo se vuoi davvero.','Invia comunque').then(function(y){ if(y) go(); });
+    if(PHONE_RE.test(t)) confirmBox('Vuoi dare un tuo recapito?','Il messaggio sembra contenere un numero di telefono, un’email o un indirizzo. Dallo solo a chi conosci o di cui ti fidi: per lo scambio potete restare in chat e incontrarvi in un luogo pubblico. Se hai meno di 18 anni, parlane prima con un genitore.','Invia comunque').then(function(y){ if(y) go(); });
     else go();
   },
   'card-send': function(f){
@@ -2998,7 +2998,7 @@ var F = {
     var x = me(), nick = f.nick.value.trim(), err = $('#pf-err');
     if(!/^[A-Za-z0-9_.\-]{2,20}$/.test(nick)){ err.hidden=false; err.textContent='Nickname non valido.'; return; }
     if(Object.keys(S.users).some(function(k){return k!==S.me && U(k).nick.toLowerCase()===nick.toLowerCase()})){ err.hidden=false; err.textContent='Nickname già in uso: scegline un altro.'; return; }
-    if(PHONE_RE.test(f.bio.value)){ err.hidden=false; err.textContent='Non inserire telefono o indirizzo nella bio pubblica.'; return; }
+    if(PHONE_RE.test(f.bio.value)){ err.hidden=false; err.textContent='Non inserire telefono, email o indirizzo nella bio pubblica.'; return; }
     x.nick = nick; x.bio = f.bio.value.trim().slice(0,160); x.zone = f.zone.value; x.pref = f.pref.value;
     var col = f.querySelector('[name=color]:checked'); if(col) x.color = col.value;
     x.games = ['ygo'].concat($$('[name=games]:checked',f).map(function(i){return i.value}).filter(function(g){return g!=='ygo'}));
