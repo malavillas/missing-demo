@@ -356,6 +356,21 @@ th{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;lett
 .bigact.primary{background:var(--ac);color:var(--ac-ink,#111);border-color:var(--ac)}
 .bigact.primary small{color:inherit;opacity:.75}
 @media (max-width:520px){.bigacts{grid-template-columns:1fr}.bigact{flex-direction:row;align-items:center;min-height:64px;flex-wrap:wrap;column-gap:12px}.bigact svg{margin:0}.bigact small{flex-basis:100%;padding-left:38px;margin-top:-4px}}
+.phb{display:inline-flex;align-items:center;justify-content:center;width:30px;height:26px;margin-left:4px;border-radius:8px;border:1px solid var(--ac);background:transparent;color:var(--ac);cursor:pointer;vertical-align:middle;padding:0}
+.phb svg{width:16px;height:16px}
+.phslots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}
+.phslot{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border:1.5px dashed var(--line);border-radius:14px;cursor:pointer;text-align:center;min-height:150px;justify-content:center}
+.phslot.has{border-style:solid;border-color:var(--ac)}
+.phslot:focus-within{outline:2px solid var(--ac);outline-offset:2px}
+.phprev{width:72px;height:100px;border-radius:8px;background:var(--s2);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--mut)}
+.phprev img{width:100%;height:100%;object-fit:cover}
+.phprev svg{width:28px;height:28px}
+.phslot small{color:var(--mut)}
+.phpair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.phfig{margin:0;text-align:center}
+.phfig img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:12px;cursor:zoom-in;background:var(--s2)}
+.phfig figcaption{margin-top:6px;font-weight:700}
+.phnone{aspect-ratio:5/7;border:1.5px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--mut);padding:10px;font-size:14px}
 .gameseg button{min-height:38px;padding:0 14px;font-weight:700}
 .cpk .cpk-cur:empty{display:none}
 .cpk-opt .cd,.cpk-sel .cd{width:44px;flex:none}
@@ -593,7 +608,7 @@ body.in-thread .toasts{bottom:calc(84px + var(--sab))}
    solo in questa demo: nella versione online ogni utente ha il proprio account.
    ========================================================================= */
 var MISSING_VERSION = '1.1.0-demo';
-var KEY = 'missing-demo-v2';  /* v2: catalogo completo e codici reali delle carte di esempio */
+var KEY = 'missing-demo-v3';  /* v3: One Piece, foto fronte/retro */
 /* Richieste di accesso di prova (community su invito). Dati fittizi, email @example.com. */
 function demoAccess(){ var h = 3600000, t = Date.now(); return [
   {id:'acc1', nick:'Comix_Ale', name:'Alessio P.', email:'ale@example.com', note:'Alessio del gruppo comics del giovedì', ts:t-5*h},
@@ -622,14 +637,14 @@ var TYPES = {M:'Mostro',S:'Magia',T:'Trappola',X:'Carta'};
 var GAMES = [
   {id:'ygo',name:'Yu-Gi-Oh! TCG',status:'attivo'},
   {id:'pkm',name:'Pokémon GCC',status:'attivo'},
-  {id:'opc',name:'One Piece Card Game',status:'predisposto'},
+  {id:'opc',name:'One Piece Card Game',status:'attivo'},
   {id:'mtg',name:'Magic: The Gathering',status:'predisposto'}
 ];
 var ZONES = {'Mondovì':'CN','Cuneo':'CN','Fossano':'CN','Alba':'CN','Saluzzo':'CN','Bra':'CN','Savigliano':'CN','Torino':'TO','Asti':'AT','Genova':'GE','Milano':'MI'};
 var PREFS = {mano:'Scambio a mano',spedizione:'Spedizione',entrambi:'A mano o spedizione'};
 var AV_COLORS = ['#C0FA62','#c9b8ff','#8ec5ff','#ffb38a','#ff9ec7','#7be0c3','#ffd166','#e0e0da'];
 
-/* ---------- Carte di esempio incluse nella pagina (48, dati reali) ----------
+/* ---------- Carte di esempio incluse nella pagina (53, dati reali) ----------
    Codici, nomi e rarità presi da YGOPRODeck e TCGdex. Il catalogo completo si carica a parte
    (vedi 035-catalog). Nessuna immagine ufficiale: le illustrazioni sono generate. */
 var SETS = [
@@ -637,7 +652,9 @@ var SETS = [
   {id:'MRD',game:'ygo',name:'Metal Raiders',year:2002,hue:18},
   {id:'SDK',game:'ygo',name:'Starter Deck: Kaiba',year:2002,hue:262},
   {id:'BS',game:'pkm',name:'Base Set',name_it:'Set Base',year:1999,hue:48},
-  {id:'MEW',game:'pkm',name:'151',year:2023,hue:330}
+  {id:'MEW',game:'pkm',name:'151',year:2023,hue:330},
+  {id:'OP-01',game:'opc',name:'Romance Dawn',year:null,hue:8},
+  {id:'ST-01',game:'opc',name:'Starter Deck 1: Straw Hat Crew',year:null,hue:350}
 ];
 var CARD_ROWS = [ /* [codice, nome, tipo (M mostro, S magia, T trappola, X altro), rarità, nome italiano] */
   ["LOB-001", "Blue-Eyes White Dragon", "M", "UR", "Drago Bianco Occhi Blu"],
@@ -687,11 +704,17 @@ var CARD_ROWS = [ /* [codice, nome, tipo (M mostro, S magia, T trappola, X altro
   ["MEW-133", "Eevee", "X", ""],
   ["MEW-143", "Snorlax", "X", ""],
   ["MEW-150", "Mewtwo", "X", ""],
-  ["MEW-151", "Mew ex", "X", "", "Mew-ex"]
+  ["MEW-151", "Mew ex", "X", "", "Mew-ex"],
+  /* One Piece: il codice stampato (OP01-024) è diverso dalla sigla dell’espansione (OP-01), indicata nella sesta colonna */
+  ["OP01-001", "Roronoa Zoro", "X", "L", null, "OP-01"],
+  ["OP01-016", "Nami", "X", "R", null, "OP-01"],
+  ["OP01-024", "Monkey.D.Luffy", "X", "SR", null, "OP-01"],
+  ["OP01-120", "Shanks", "X", "SEC", null, "OP-01"],
+  ["ST01-001", "Monkey.D.Luffy", "X", "L", null, "ST-01"]
 ];
 var CARDS = [], CARD = {};
 CARD_ROWS.forEach(function(r){
-  var k = r[0].lastIndexOf('-'), set = r[0].slice(0,k);
+  var k = r[0].lastIndexOf('-'), set = r[5] || r[0].slice(0,k);
   var c = {id:r[0],set:set,num:r[0].slice(k+1),name:r[1],name_it:r[4]||null,type:r[2],rar:r[3],game:SETS.filter(function(s){return s.id===set})[0].game,verified:true};
   CARDS.push(c); CARD[c.id] = c;
 });
@@ -703,16 +726,17 @@ function seed(){
   var now = Date.now();
   var t = function(days, h, m){ var d = new Date(now - days*DAY); if(h!=null){ d.setHours(h, m||0, 0, 0); } return d.getTime(); };
   var n = 0, id = function(p){ n++; return p + n.toString(36) + Math.random().toString(36).slice(2,6); };
-  function inv(rows){ return rows.map(function(r){ var cond = r[4]||'NM'; return {id:id('i'),card:r[0],qty:r[1],lang:r[2]||'EN',ed:r[3]||'UNL',cond:cond,price:r.length>5 ? r[5] : demoPrice(r[0],cond)}; }); }
+  function inv(rows){ return rows.map(function(r){ var cond = r[4]||'NM', it = {id:id('i'),card:r[0],qty:r[1],lang:r[2]||'EN',ed:r[3]||'UNL',cond:cond,price:r.length>5 && r[5]!=null ? r[5] : demoPrice(r[0],cond)}; if(r[6]) it.ph = {f:'demo-f-'+r[0], b:'demo-b-'+r[0]}; return it; }); }
   var users = {
-    mala:{id:'mala',nick:'MALA',color:'#C0FA62',bio:'Colleziono la LOB dal 2003. Scambio a mano a Mondovì il sabato pomeriggio.',zone:'Mondovì',showZone:true,games:['ygo','pkm'],pref:'mano',showInv:true,dmAll:true,
+    mala:{id:'mala',nick:'MALA',color:'#C0FA62',bio:'Colleziono la LOB dal 2003. Scambio a mano a Mondovì il sabato pomeriggio.',zone:'Mondovì',showZone:true,games:['ygo','pkm','opc'],pref:'mano',showInv:true,dmAll:true,
       priv:{first:'Mario',last:'Lanza',email:'mala@example.com'},
       inv:inv([['LOB-001',1,'EN','UNL','LP'],['LOB-062',1,'EN','UNL','EX'],['LOB-006',1,'EN','1E','G-BGS-8.5',null],['LOB-006',1,'IT','UNL','EX'],['LOB-053',2,'EN','UNL','GD'],['LOB-120',1],['LOB-123',1],['LOB-122',1,'EN','UNL','EX'],
         ['MRD-018',1],['MRD-071',2,'EN','UNL','NM'],['MRD-026',1],['MRD-027',1],['MRD-025',1,'IT','UNL','EX'],['MRD-000',1,'EN','1E','EX'],['MRD-142',1],
         ['SDK-001',1,'EN','UNL','PL'],['SDK-002',3,'EN','UNL','EX'],['SDK-005',2,'EN','UNL','NM'],['SDK-024',1],['SDK-026',1],['SDK-041',1],['SDK-042',1],['SDK-032',1],['SDK-033',2,'IT','UNL','NM'],['SDK-022',1],
-        ['BS-058',2,'IT','UNL','EX'],['BS-063',2,'EN','UNL','GD'],['MEW-025',1,'EN','UNL','NM'],['MEW-143',1,'EN','UNL','NM']]),
+        ['BS-058',2,'IT','UNL','EX'],['BS-063',2,'EN','UNL','GD'],['MEW-025',1,'EN','UNL','NM'],['MEW-143',1,'EN','UNL','NM'],
+        ['OP01-024',2,'EN','UNL','NM'],['OP01-001',1,'EN','UNL','EX']]),
       cfg:{'LOB-053':{offer:0}},
-      wish:['LOB-005','LOB-007','LOB-070','LOB-121','LOB-124','MRD-003','MRD-060','MRD-065','MRD-143','MRD-138','SDK-036','SDK-038','BS-004','MEW-006','MEW-151'],
+      wish:['LOB-005','LOB-007','LOB-070','LOB-121','LOB-124','MRD-003','MRD-060','MRD-065','MRD-143','MRD-138','SDK-036','SDK-038','BS-004','MEW-006','MEW-151','OP01-120'],
       favs:['LOB-001','MRD-000'],blocked:[],muted:[]},
     luna:{id:'luna',nick:'Luna',color:'#c9b8ff',bio:'Deck Spellcaster e collezione LOB. Preferisco incontrarci in negozio o in piazza.',zone:'Mondovì',showZone:true,games:['ygo'],pref:'mano',showInv:true,dmAll:true,
       priv:{first:'Lucia',last:'Navarra',email:'luna@example.com'},
@@ -725,8 +749,9 @@ function seed(){
       cfg:{},wish:['SDK-005','SDK-033','MRD-000'],favs:[],blocked:[],muted:[]},
     giulia:{id:'giulia',nick:'Giulia.K',color:'#ff9ec7',bio:'Completo set vintage in inglese. Spedizioni rapide, imballo rigido.',zone:'Fossano',showZone:true,games:['ygo','opc'],pref:'spedizione',showInv:true,dmAll:true,
       priv:{first:'Giulia',last:'Ferrero',email:'giulia@example.com'},
-      inv:inv([['LOB-121',2,'EN','UNL','NM'],['LOB-120',1],['LOB-123',1],['LOB-005',1,'IT','UNL','GD'],['MRD-142',1],['SDK-026',1],['SDK-038',1]]),
-      cfg:{},wish:['SDK-002','SDK-041'],favs:[],blocked:[],muted:[]},
+      inv:inv([['LOB-121',2,'EN','UNL','NM'],['LOB-120',1],['LOB-123',1],['LOB-005',1,'IT','UNL','GD'],['MRD-142',1],['SDK-026',1],['SDK-038',1],
+        ['OP01-120',2,'EN','UNL','NM',95],['OP01-016',2,'EN','UNL','NM'],['ST01-001',1,'EN','UNL','EX']]),
+      cfg:{},wish:['SDK-002','SDK-041','OP01-024'],favs:[],blocked:[],muted:[]},
     teo:{id:'teo',nick:'TeoTCG',color:'#ffb38a',bio:'Caccia ai Blue-Eyes di ogni stampa. Alba e dintorni.',zone:'Alba',showZone:true,games:['ygo'],pref:'mano',showInv:true,dmAll:true,
       priv:{first:'Matteo',last:'Gallo',email:'teo@example.com'},
       inv:inv([['MRD-143',2,'EN','UNL','EX'],['LOB-070',1],['LOB-124',1,'EN','UNL','GD'],['MRD-000',1],['SDK-033',1],['MRD-065',1]]),
@@ -734,7 +759,7 @@ function seed(){
     sara:{id:'sara',nick:'SaraDM',color:'#7be0c3',bio:'Magie e trappole classiche. Spedisco in tutta Italia.',zone:'Saluzzo',showZone:true,games:['ygo','pkm'],pref:'spedizione',showInv:true,dmAll:true,
       priv:{first:'Sara',last:'Molinari',email:'sara@example.com'},
       inv:inv([['MRD-060',2,'EN','UNL','NM'],['LOB-007',1],['MRD-065',1],['MRD-025',1],['SDK-005',1],['LOB-070',1],
-        ['BS-004',1,'EN','UNL','GD',180],['BS-004',1,'EN','UNL','LP',140],['MEW-006',2,'EN','UNL','NM'],['BS-002',1,'IT','UNL','EX'],['MEW-133',2,'EN','UNL','NM']]),
+        ['BS-004',1,'EN','UNL','GD',180],['BS-004',1,'EN','UNL','LP',140,1],['MEW-006',2,'EN','UNL','NM'],['BS-002',1,'IT','UNL','EX'],['MEW-133',2,'EN','UNL','NM']]),
       cfg:{},wish:['LOB-053','LOB-062','BS-058','BS-063'],favs:[],blocked:[],muted:[]}
   };
   var st = {v:1,me:'mala',created:now,users:users,convs:[],props:[],res:[],reviews:[],listings:[],reports:[],notifs:[],prices:[],
@@ -981,7 +1006,7 @@ function condList(conds, u, c){
   var n = {}, keys = [];
   conds.forEach(function(x){ if(!n[x]){ n[x]=0; keys.push(x); } n[x]++; });
   keys.sort(function(a,b){ return condRank(a)-condRank(b); });
-  return keys.map(function(x){ var p = u ? priceOf(u,c,x) : null; return condBadge(x)+(n[x]>1?'<small>×'+n[x]+'</small>':'')+(p!=null?'<small class="pr">'+eur(p)+'</small>':''); }).join(' ');
+  return keys.map(function(x){ var p = u ? priceOf(u,c,x) : null; return condBadge(x)+(n[x]>1?'<small>×'+n[x]+'</small>':'')+(p!=null?'<small class="pr">'+eur(p)+'</small>':'')+(u?phBtn(u,c,x):''); }).join(' ');
 }
 /* Gradate: chiave G-<società>-<voto>, per esempio G-PSA-9 o G-BGS-9.5. */
 function isG(k){ return /^G-/.test(k||''); }
@@ -994,7 +1019,7 @@ function condName(k){ var g = gParse(k); return g ? 'Gradata '+(GRADERS[g.co]||g
    Demo: i prezzi dei profili di prova sono esempi inventati. */
 function demoPrice(c, cond){
   /* costanti locali: la funzione serve già mentre si crea la demo iniziale */
-  var COND_F = {MT:1.1,NM:1,EX:0.85,GD:0.7,LP:0.6,PL:0.45,PO:0.3}, RAR_BASE = {C:0.15,R:0.4,SR:1.2,UR:3.5,ScR:9};
+  var COND_F = {MT:1.1,NM:1,EX:0.85,GD:0.7,LP:0.6,PL:0.45,PO:0.3}, RAR_BASE = {C:0.15,R:0.4,SR:1.2,UR:3.5,ScR:9,UC:0.2,L:0.6,SEC:6};
   var k = CARD[c]; if(!k || hash(c+cond)%5===0) return null;
   var v = (RAR_BASE[k.rar]||(k.game==='pkm'?2:1.5))*(0.6 + (hash(c)%120)/100)*(COND_F[cond]||1)*(isG(cond)?12:1);
   return v < 1 ? Math.round(v*20)/20 || 0.1 : Math.round(v*2)/2;
@@ -1031,6 +1056,7 @@ function ebayURL(dom, c, lang, cond){
   var k = CARD[c], g = gParse(cond), gr = g && g.co!=='ALTRA' ? ' '+(GSEARCH[g.co]||g.co)+' '+g.g : '';
   /* Pokémon: nome, espansione e numero come negli annunci (es. "Pikachu Base Set 58"); Yu-Gi-Oh!: codice con la lingua (LOB-IT005). */
   var q = k.game==='pkm' ? k.name+' '+SET[k.set].name+' '+(/^\d+$/.test(k.num) ? String(+k.num) : k.num)+(lang==='IT'?' ITA':lang==='JP'?' Japanese':'')+gr
+        : k.game==='opc' ? k.name.replace(/\s*\(.*$/,'')+' '+k.id.replace(/~.*$/,'')+(lang==='JP'?' Japanese':'')+gr
                          : k.name+' '+k.set+'-'+(lang||'EN')+k.num.replace(/~.*$/,'')+gr;
   return 'https://www.ebay.'+dom+'/sch/i.html?_nkw='+encodeURIComponent(q)+'&LH_Sold=1&LH_Complete=1';
 }
@@ -1046,10 +1072,10 @@ function setProgress(u, setId){
     val: sum(U(u).inv.filter(function(i){return ids.indexOf(i.card)>=0 && i.price!=null}).map(function(i){return i.qty*i.price})),
     valAv: sum(ids.map(function(c){ return sum(availConds(u,c).map(function(cd){ return priceOf(u,c,cd)||0; })); }))};
 }
-function addCopies(u, c, qty, lang, ed, cond, price){
+function addCopies(u, c, qty, lang, ed, cond, price, ph){
   var x = U(u); lang=lang||'EN'; ed=ed||'UNL'; cond=cond||'NM'; price = price==null ? null : price;
   var it = x.inv.filter(function(i){return i.card===c && i.lang===lang && i.ed===ed && i.cond===cond})[0];
-  if(it){ it.qty += qty; if(price!=null) it.price = price; } else x.inv.push({id:uid('i'),card:c,qty:qty,lang:lang,ed:ed,cond:cond,price:price});
+  if(it){ it.qty += qty; if(price!=null) it.price = price; if(ph) it.ph = ph; } else { it = {id:uid('i'),card:c,qty:qty,lang:lang,ed:ed,cond:cond,price:price}; if(ph) it.ph = ph; x.inv.push(it); }
 }
 /* Rimuove qty copie scegliendo prima le varianti più numerose; restituisce le varianti tolte. */
 function takeCopies(u, c, qty, conds){
@@ -1058,7 +1084,7 @@ function takeCopies(u, c, qty, conds){
     conds.forEach(function(cd){
       var it = x.inv.filter(function(i){return i.card===c && i.cond===cd && i.qty>0}).sort(function(a,b){return b.qty-a.qty})[0];
       if(!it) throw new Error('Copia '+cd+' non più presente');
-      it.qty--; out.push({qty:1,lang:it.lang,ed:it.ed,cond:it.cond,price:it.price});
+      it.qty--; out.push({qty:1,lang:it.lang,ed:it.ed,cond:it.cond,price:it.price,ph:it.ph});
     });
     x.inv = x.inv.filter(function(i){return i.qty>0});
     return out;
@@ -1066,7 +1092,7 @@ function takeCopies(u, c, qty, conds){
   var items = x.inv.filter(function(i){return i.card===c}).sort(function(a,b){return b.qty-a.qty});
   for(var k=0;k<items.length && qty>0;k++){
     var t = Math.min(items[k].qty, qty); items[k].qty -= t; qty -= t;
-    out.push({qty:t,lang:items[k].lang,ed:items[k].ed,cond:items[k].cond,price:items[k].price});
+    out.push({qty:t,lang:items[k].lang,ed:items[k].ed,cond:items[k].cond,price:items[k].price,ph:items[k].ph});
   }
   x.inv = x.inv.filter(function(i){return i.qty>0});
   if(qty>0) throw new Error('Copie insufficienti');
@@ -1308,7 +1334,7 @@ function completeTrade(p){
   try{
     p.lines.forEach(function(l){
       var taken = takeCopies(l.from, l.card, l.qty, l.conds);
-      taken.forEach(function(t){ addCopies(l.to, l.card, t.qty, t.lang, t.ed, t.cond, t.price); });
+      taken.forEach(function(t){ addCopies(l.to, l.card, t.qty, t.lang, t.ed, t.cond, t.price, t.ph); });   /* le foto seguono la carta */
       var w = U(l.to).wish.indexOf(l.card); if(w>=0) U(l.to).wish.splice(w,1);
     });
   }catch(e){
@@ -1403,6 +1429,9 @@ function parseCSVText(text){
 function normCode(s){
   var t = String(s||'').toUpperCase().replace(/[\s_–—]+/g,'-').replace(/^-+|-+$/g,'');
   if(!/\d/.test(t) || t.length > 16) return '';
+  if(CARD[t]) return t;   /* codice esatto: One Piece OP01-024, Yu-Gi-Oh! OTS OP01-EN001 */
+  var op = t.match(/^(OP|ST|EB|PRB)-?(\d{2})-?(\d{3})$/) || t.match(/^(P)-?()(\d{3})$/);
+  if(op && CARD[op[1]+op[2]+'-'+op[3]]) return op[1]+op[2]+'-'+op[3];
   var tries = [], m = t.match(/^([A-Z0-9.]{2,6})-(?:(?:EN|IT|E)-?)?([A-Z]{0,4}\d{1,3}[A-Z]?)$/);
   if(m) tries.push([m[1], m[2]]);
   var flat = t.replace(/-/g,'');
@@ -1511,16 +1540,17 @@ function readImage(file, maxSide){
   });
 }
 /* =========================================================================
-   CATALOGO COMPLETO · Yu-Gi-Oh! (fonte YGOPRODeck) e Pokémon (fonte TCGdex)
-   La pagina contiene solo 48 carte di esempio, così funziona anche senza rete.
+   CATALOGO COMPLETO · Yu-Gi-Oh! (fonte YGOPRODeck) , Pokémon (fonte TCGdex), One Piece (fonte OPTCG API)
+   La pagina contiene solo 53 carte di esempio, così funziona anche senza rete.
    Il catalogo completo è in due file accanto alla pagina (catalogo-ygo.json e
    catalogo-pkm.json) e si carica da solo quando la demo è aperta da internet.
    Varianti di rarità con lo stesso codice: LOB-001 è la prima, LOB-001~QCSR le altre.
    ========================================================================= */
-var CATALOG = {ygo:{st:'idle'}, pkm:{st:'idle'}};
+var CATALOG = {ygo:{st:'idle'}, pkm:{st:'idle'}, opc:{st:'idle'}};
+var GAME_IDS = ['ygo','pkm','opc'];
 function gameName(g){ var G = GAMES.filter(function(x){return x.id===g})[0]; return G ? G.name : g; }
-function gameShort(g){ return g==='pkm' ? 'Pokémon' : g==='ygo' ? 'Yu-Gi-Oh!' : gameName(g); }
-function curGame(){ return S.game==='pkm' ? 'pkm' : 'ygo'; }
+function gameShort(g){ return g==='pkm' ? 'Pokémon' : g==='ygo' ? 'Yu-Gi-Oh!' : g==='opc' ? 'One Piece' : gameName(g); }
+function curGame(){ return GAME_IDS.indexOf(S.game)>0 ? S.game : 'ygo'; }
 function rarName(r){ return r ? (RAR[r] || r) : ''; }
 function catalogOnline(){ return /^https?:/.test(location.protocol); }
 function loadGame(g){
@@ -1534,16 +1564,16 @@ function loadGame(g){
     .catch(function(e){ C.st = 'error'; C.err = e.message; C.p = null; throw e; });
   return C.p;
 }
-function loadAllGames(){ return Promise.all(['ygo','pkm'].map(function(g){ return loadGame(g).catch(function(){}); })); }
+function loadAllGames(){ return Promise.all(GAME_IDS.map(function(g){ return loadGame(g).catch(function(){}); })); }
 function mergeCatalog(g, d){
   Object.keys(d.rarities||{}).forEach(function(k){ if(!RAR[k]) RAR[k] = d.rarities[k]; });
   d.sets.forEach(function(st){
     var code = st[0], s = SET[code];
     if(!s){ s = {id:code, game:g, hue:hash(code)%360}; SETS.push(s); SET[code] = s; }
-    s.game = g; s.name = st[1]; s.year = st[2]; if(st[5]) s.name_it = st[5]; s.full = true;
+    s.game = g; s.name = st[1]; s.year = st[2]; if(st[5]) s.name_it = st[5]; s.full = true; s.ord = d.sets.indexOf(st);
     var seen = {}, ids = [];
     st[3].forEach(function(r){
-      var base = code+'-'+r[0], id = seen[base] ? base+'~'+(r[4]||'v') : base; seen[base] = 1;
+      var base = r[5] || code+'-'+r[0], id = seen[base] ? base+'~'+(r[4]||'v') : base; seen[base] = 1;   /* r[5]: codice stampato (One Piece) */
       var c = CARD[id];
       if(!c){ c = {id:id, set:code, num:r[0], game:g, verified:true}; CARDS.push(c); CARD[id] = c; }
       c.game = g; c.stub = false; c.name = r[1]; c.name_it = r[2] || null; c.type = r[3]; c.rar = r[4]; c._k = null;
@@ -1551,7 +1581,7 @@ function mergeCatalog(g, d){
     });
     s.cards = ids;
   });
-  SETS.sort(function(a,b){ return a.game!==b.game ? (a.game==='ygo'?-1:1) : ((b.year||0)-(a.year||0) || (a.id<b.id?-1:1)); });
+  SETS.sort(function(a,b){ return a.game!==b.game ? GAME_IDS.indexOf(a.game)-GAME_IDS.indexOf(b.game) : ((b.year||0)-(a.year||0) || (a.ord!=null && b.ord!=null ? a.ord-b.ord : (a.id<b.id?-1:1))); });
 }
 /* Carte salvate nella demo ma non ancora nel catalogo caricato (es. pagina aperta senza rete): segnaposto, mai un errore. */
 function stubUnknown(){
@@ -1608,7 +1638,7 @@ function searchCards(q, opt){
 function catalogLoading(){ return CATALOG.ygo.st==='loading' || CATALOG.pkm.st==='loading'; }
 function catalogNote(){
   if(CATALOG.ygo.st==='done' && CATALOG.pkm.st==='done') return '';
-  if(catalogLoading()) return '<p class="notice">Sto caricando il catalogo completo di Yu-Gi-Oh! e Pokémon…</p>';
+  if(catalogLoading()) return '<p class="notice">Sto caricando il catalogo completo di Yu-Gi-Oh!, Pokémon e One Piece…</p>';
   return '<p class="notice">Catalogo completo non disponibile '+(catalogOnline()?'(nessuna connessione)':'quando il file è aperto dal computer')+': vedi le 48 carte di esempio. Apri la demo dal link online per avere tutte le espansioni.</p>';
 }
 
@@ -1645,7 +1675,7 @@ function cpkPick(el){
 /* ---------- Scelta dell'espansione ---------- */
 function gameSwitch(){
   var g = curGame();
-  return '<div class="seg gameseg" role="group" aria-label="Gioco">'+['ygo','pkm'].map(function(x){ return '<button type="button" data-a="game" data-g="'+x+'" aria-pressed="'+(g===x)+'">'+gameShort(x)+'</button>'; }).join('')+'</div>';
+  return '<div class="seg gameseg" role="group" aria-label="Gioco">'+GAME_IDS.map(function(x){ return '<button type="button" data-a="game" data-g="'+x+'" aria-pressed="'+(g===x)+'">'+gameShort(x)+'</button>'; }).join('')+'</div>';
 }
 function setListHTML(q){
   var g = curGame(), u = S.me, ql = String(q||'').toLowerCase().trim();
@@ -1667,6 +1697,132 @@ function setPickerSheet(){
     gameSwitch()+'<input class="inp" id="sp-q" type="search" data-in="sp-q" autocomplete="off" placeholder="Cerca per nome o sigla, es. Metal Raiders o SVI" aria-label="Cerca l’espansione" style="margin:12px 0">'+
     catalogNote()+'<div id="sp-list" class="sp-list">'+setListHTML('')+'</div>',
     {foot:'<button class="btn" type="button" data-a="sheet-close">Chiudi</button>'});
+}
+/* ============================================================
+   Foto fronte e retro di una copia
+   Chi possiede la carta può aggiungere due foto (fronte e retro) a ogni copia: chi la vuole
+   vede com’è davvero prima di proporre lo scambio. Le foto restano facoltative.
+   Nella demo sono salvate nel browser (chiavi separate, ridotte a 900 px) e mai inviate altrove.
+   ============================================================ */
+var PH_PREFIX = KEY + '-ph-', PHMEM = {}, PH_A = {}, PH_IN = {}, PH_F = {};   /* azioni unite a A, IN, F in 08-actions.js */
+function phGet(id){
+  if(!id) return null;
+  if(/^demo-/.test(id)) return demoPhoto(id);
+  if(PHMEM[id]) return PHMEM[id];
+  try{ return localStorage.getItem(PH_PREFIX+id); }catch(e){ return null; }
+}
+function phPut(dataUrl){
+  var id = uid('ph');
+  if(Store.mode==='local'){
+    try{ localStorage.setItem(PH_PREFIX+id, dataUrl); return id; }
+    catch(e){ throw new Error('Spazio del browser pieno: elimina qualche foto o ripristina la demo.'); }
+  }
+  PHMEM[id] = dataUrl; return id;
+}
+/* Pulizia: elimina le foto che non appartengono più a nessuna copia (es. modulo annullato). */
+function phGc(all){
+  if(Store.mode!=='local') return;
+  var used = {};
+  if(!all) Object.keys(S.users).forEach(function(u){ U(u).inv.forEach(function(i){ if(i.ph){ used[i.ph.f]=1; used[i.ph.b]=1; } }); });
+  try{
+    var del = [];
+    for(var k=0;k<localStorage.length;k++){ var key = localStorage.key(k); if(key && key.indexOf(PH_PREFIX)===0 && !used[key.slice(PH_PREFIX.length)]) del.push(key); }
+    del.forEach(function(k){ localStorage.removeItem(k); });
+  }catch(e){}
+}
+function hasPh(it){ return !!(it && it.ph && (it.ph.f || it.ph.b)); }
+/* La copia con foto di u per carta e condizione (la prima trovata). */
+function photoItem(u, c, cond){ return U(u).inv.filter(function(i){ return i.card===c && (!cond || i.cond===cond) && hasPh(i); })[0]; }
+function phBtn(u, c, cond){
+  var it = photoItem(u, c, cond); if(!it) return '';
+  return '<button type="button" class="phb" data-a="ph-view" data-i="'+it.id+'" data-u="'+u+'" aria-label="Foto fronte e retro della copia '+esc(condName(cond||it.cond))+'" title="Guarda le foto">'+ic('camera')+'</button>';
+}
+function phViewSheet(u, iid){
+  var it = U(u).inv.filter(function(i){ return i.id===iid; })[0]; if(!it) return;
+  var c = CARD[it.card], side = function(k, t){ var src = phGet(it.ph && it.ph[k]);
+    return '<figure class="phfig">'+(src ? '<img src="'+src+'" alt="'+t+' di '+esc(c.name)+'" data-a="zoom">' : '<div class="phnone">Nessuna foto del '+t.toLowerCase()+'</div>')+'<figcaption>'+t+'</figcaption></figure>'; };
+  openSheet(c.name+' · '+condName(it.cond),
+    '<p class="note" style="margin-bottom:12px">Foto caricate da <b>'+esc(U(u).nick)+'</b> · '+esc(LANGS[it.lang]+' · '+EDS[it.ed])+'. Tocca una foto per ingrandirla. Alla consegna controlla che la carta sia la stessa.</p>'+
+    '<div class="phpair">'+side('f','Fronte')+side('b','Retro')+'</div>'+(/^demo-/.test(it.ph.f||'')?'<p class="note" style="margin-top:10px">Nella demo questa è una foto d’esempio disegnata dall’app.</p>':''),
+    {foot:'<button class="btn primary" type="button" data-a="sheet-close">Chiudi</button>'});
+}
+/* Due riquadri nel modulo: fronte e retro. L’id della foto va in un campo nascosto. */
+function photoSlots(ph, hint){
+  ph = ph || {};
+  var slot = function(k, t){ var src = phGet(ph[k]);
+    return '<label class="phslot'+(src?' has':'')+'"><input type="file" accept="image/*" capture="environment" data-in="ph-file" data-side="'+k+'" hidden>'+
+      '<input type="hidden" name="ph_'+k+'" value="'+esc(ph[k]||'')+'">'+
+      '<span class="phprev">'+(src?'<img src="'+src+'" alt="">':ic('camera'))+'</span><b>'+t+'</b><small>'+(src?'Tocca per cambiarla':'Aggiungi foto')+'</small></label>'; };
+  return '<div class="field"><span>Foto della tua copia <small class="mut">(facoltative)</small></span><div class="phslots">'+slot('f','Fronte')+slot('b','Retro')+'</div>'+
+    '<small>'+(hint||'Chi cerca la carta vede com’è davvero: angoli, bordi, graffi. Consigliate per le carte di valore e le gradate.')+'</small></div>';
+}
+PH_IN['ph-file'] = function(el){
+  var file = el.files && el.files[0]; if(!file) return;
+  var slot = el.closest('.phslot'); el.value = '';
+  slot.querySelector('small').textContent = 'Preparo la foto…';
+  readImage(file, 900).then(function(r){
+    var id = phPut(r.dataUrl);
+    slot.querySelector('input[type=hidden]').value = id;
+    slot.querySelector('.phprev').innerHTML = '<img src="'+r.dataUrl+'" alt="">';
+    slot.querySelector('small').textContent = 'Tocca per cambiarla'; slot.classList.add('has');
+  }).catch(function(e){ slot.querySelector('small').textContent = 'Aggiungi foto'; toast(e.message,'bad'); });
+};
+function formPh(f){
+  var a = f.querySelector('[name=ph_f]'), b = f.querySelector('[name=ph_b]');
+  var ph = {f:a && a.value || null, b:b && b.value || null};
+  return (ph.f || ph.b) ? ph : null;
+}
+PH_A['ph-view'] = function(el){ phViewSheet(el.getAttribute('data-u'), el.getAttribute('data-i')); };
+PH_A['ph-edit'] = function(el){
+  var it = me().inv.filter(function(i){ return i.id===el.getAttribute('data-i'); })[0]; if(!it) return;
+  openSheet('Foto della copia', '<form id="ph-form" data-f="ph-item" data-i="'+it.id+'"><p class="note" style="margin-bottom:12px">'+esc(CARD[it.card].name+' · '+LANGS[it.lang]+' · '+condName(it.cond))+'</p>'+photoSlots(it.ph)+
+    (hasPh(it)?'<button type="button" class="link linkbtn" data-a="ph-del" data-i="'+it.id+'" style="color:var(--bad)">Togli le foto</button>':'')+'</form>',
+    {foot:'<button class="btn" type="button" data-a="sheet-close">Annulla</button><button class="btn primary" type="submit" form="ph-form">Salva le foto</button>'});
+};
+PH_A['ph-del'] = function(el){
+  var it = me().inv.filter(function(i){ return i.id===el.getAttribute('data-i'); })[0]; if(!it) return;
+  delete it.ph; closeSheet(true,true); phGc(); commit('Foto tolte.');
+};
+PH_F['ph-item'] = function(f){
+  var it = me().inv.filter(function(i){ return i.id===f.getAttribute('data-i'); })[0]; if(!it) return;
+  var ph = formPh(f); if(ph) it.ph = ph; else delete it.ph;
+  closeSheet(true,true); phGc(); commit(ph ? 'Foto salvate: chi cerca la carta ora le vede.' : 'Nessuna foto salvata.');
+};
+
+/* Foto d’esempio della demo: disegnate qui (nessuna immagine ufficiale), con i segni d’usura di una copia Good. */
+var DEMO_PH = {};
+function demoPhoto(id){
+  if(DEMO_PH[id]) return DEMO_PH[id];
+  var m = /^demo-([fb])-(.+)$/.exec(id); if(!m) return null;
+  var c = CARD[m[2]] || {name:'Carta', set:''}, cv = document.createElement('canvas'); cv.width = 500; cv.height = 700;
+  var g = cv.getContext('2d'), R = rng(hash(id));
+  g.fillStyle = '#3a3f44'; g.fillRect(0,0,500,700);                                   /* tavolo */
+  g.save(); g.translate(250,350); g.rotate((R()-.5)*.05); g.translate(-215,-300);
+  var rr = function(x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
+  g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 18; rr(0,0,430,600,18);
+  if(m[1]==='f'){
+    var hue = hash(c.name)%360;
+    g.fillStyle = 'hsl('+hue+',55%,62%)'; g.fill(); g.shadowBlur = 0;
+    rr(22,22,386,556,10); g.fillStyle = 'hsl('+hue+',35%,88%)'; g.fill();
+    g.fillStyle = '#1d1f22'; g.font = '700 30px system-ui,sans-serif'; g.fillText(c.name, 40, 66);
+    var gr = g.createLinearGradient(40,90,390,330); gr.addColorStop(0,'hsl('+hue+',70%,55%)'); gr.addColorStop(1,'hsl('+((hue+60)%360)+',70%,40%)');
+    g.fillStyle = gr; g.fillRect(40,90,350,240);
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(215,210,70,0,7); g.fill();
+    g.fillStyle = '#33363a'; g.font = '16px system-ui,sans-serif';
+    ['Illustrazione e testi non riprodotti:','questa è una foto d’esempio','disegnata dalla demo.'].forEach(function(t,i){ g.fillText(t, 44, 380+i*26); });
+    g.font = '600 15px ui-monospace,monospace'; g.fillText((c.set||'')+' · '+(c.num?String(+c.num||c.num):'')+'/102', 44, 556);
+  } else {
+    g.fillStyle = '#1f3d7a'; g.fill(); g.shadowBlur = 0;
+    for(var k=0;k<14;k++){ g.strokeStyle = 'rgba(255,255,255,'+(0.05+k*0.012)+')'; g.lineWidth = 6; g.beginPath(); g.ellipse(215,300,30+k*14,20+k*20,0,0,7); g.stroke(); }
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '700 26px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('RETRO', 215, 310);
+    g.font = '15px system-ui,sans-serif'; g.fillText('foto d’esempio della demo', 215, 336); g.textAlign = 'left';
+  }
+  /* usura: angoli sbiancati e qualche graffio */
+  g.fillStyle = 'rgba(255,255,255,.75)'; [[6,6],[424,6],[6,594],[424,594]].forEach(function(p){ g.beginPath(); g.arc(p[0],p[1],7+R()*6,0,7); g.fill(); });
+  g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1.4;
+  for(var s=0;s<5;s++){ var x = 30+R()*370, y = 40+R()*520; g.beginPath(); g.moveTo(x,y); g.lineTo(x+20+R()*60, y+(R()-.5)*30); g.stroke(); }
+  g.restore();
+  return DEMO_PH[id] = cv.toDataURL('image/jpeg', 0.8);
 }
 
 /* =========================================================================
@@ -1747,8 +1903,8 @@ function cardHTML(id, size){
   var cls = 'cd r-'+c.rar+(size?' '+size:'');
   return '<div class="'+cls+'" style="--h:'+typeHue(c)+'" role="img" aria-label="'+esc(c.name+' · '+c.id)+'">'+
     '<div class="cd-in"><div class="cd-name">'+esc(c.name)+'</div><div class="cd-art">'+cardMotif(c)+'</div>'+
-    '<span class="cd-type">'+esc((c.game==='pkm'?'Pokémon':(TYPES[c.type]||'Carta')).toUpperCase())+'</span>'+
-    '<div class="cd-foot"><span>'+esc(c.id)+'</span><span class="rar">'+esc(c.rar)+'</span></div></div></div>';
+    '<span class="cd-type">'+esc((c.game==='pkm'?'Pokémon':c.game==='opc'?'One Piece':(TYPES[c.type]||'Carta')).toUpperCase())+'</span>'+
+    '<div class="cd-foot"><span>'+esc(c.id.replace(/~.*$/,''))+'</span><span class="rar">'+esc(c.rar)+'</span></div></div></div>';
 }
 function ghostHTML(id, want){
   var c = CARD[id];
@@ -2013,7 +2169,7 @@ VIEWS.home = function(){
 };
 function footHTML(){
   return '<p class="foot">MISSIN IT. · Demo locale '+MISSING_VERSION+' · Solo scambi fra persone: nessun pagamento, carrello o commissione.<br>'+
-    'Profili, conversazioni e collezioni sono fittizi. Catalogo: Yu-Gi-Oh! da YGOPRODeck e Pokémon da TCGdex (completo quando la demo è aperta online, 48 carte di esempio offline). Illustrazioni originali generate, non immagini ufficiali. '+
+    'Profili, conversazioni e collezioni sono fittizi. Catalogo: Yu-Gi-Oh! da YGOPRODeck, Pokémon da TCGdex e One Piece da OPTCG API (completo quando la demo è aperta online, 53 carte di esempio offline). Illustrazioni originali generate, non immagini ufficiali. '+
     'Due copie di questo file non comunicano tra loro. Riservato a chi ha almeno '+MIN_AGE+' anni · <button type="button" class="link linkbtn" data-a="safety">Scambiare in sicurezza</button> · <a class="link" href="#/termini">Condizioni</a> · <a class="link" href="#/privacy">Privacy</a> · <a class="link" href="#/cookie">Cookie</a><br>'+KONAMI_NOTE+'</p>';
 }
 
@@ -2162,7 +2318,7 @@ function condLegend(){
 function addSheet(cardId){
   openSheet('Aggiungi copie',
     '<form id="add-form" data-f="add-copy">'+cardPicker(cardId||'')+
-    variantFields()+'<label class="check"><input type="checkbox" name="wishonly"> <span>Non la possiedo: segnala solo come carta che cerco</span></label></form>',
+    variantFields()+photoSlots()+'<label class="check"><input type="checkbox" name="wishonly"> <span>Non la possiedo: segnala solo come carta che cerco</span></label></form>',
     {foot:'<button class="btn" type="button" data-a="sheet-close">Annulla</button><button class="btn primary" type="submit" form="add-form">Salva</button>'});
 }
 
@@ -2183,17 +2339,20 @@ VIEWS.card = function(r){
     '<button class="btn'+(f?' primary':'')+'" data-a="fav" data-c="'+id+'" aria-pressed="'+f+'">'+ic('star')+(f?'Preferita':'Preferita')+'</button>'+
     '<button class="btn" data-a="add-open" data-c="'+id+'">'+ic('plus')+'Aggiungi copia</button>'+
     '<button class="btn" data-a="send-card-pick" data-c="'+id+'">'+ic('chat')+'Invia in chat</button></div>';
-  var prints = printsOf(c), numShow = c.num.replace(/~.*$/,'');
+  var prints = printsOf(c), numShow = c.num.replace(/~.*$/,'').replace(/^EN(?=\d)/,'');
   h += '<dl class="kv"><dt>Codice catalogo</dt><dd class="mono">'+esc(c.id)+'</dd>'+
     (c.game==='ygo' ? '<dt>Sulla carta</dt><dd><span class="mono">'+esc(c.set)+'-EN'+esc(numShow)+'</span>, <span class="mono">'+esc(c.set)+'-IT'+esc(numShow)+'</span> … (la sigla della lingua cambia)</dd>'+
       '<dt>Ristampe</dt><dd>'+(prints.length? prints.slice(0,12).map(function(p){return '<a class="link" href="#/card/'+encodeURIComponent(p)+'">'+esc(p)+'</a> ('+esc(SET[CARD[p].set].name)+')'}).join(', ')+(prints.length>12?' e altre '+(prints.length-12):'') : 'Nessuna nel catalogo')+'</dd>'
+    : c.game==='opc' ? '<dt>Sulla carta</dt><dd>Codice <span class="mono">'+esc(c.id.replace(/~.*$/,''))+'</span> in basso a destra · espansione '+esc(set.id)+' '+esc(set.name)+'</dd>'
     : '<dt>Sulla carta</dt><dd>Numero <span class="mono">'+esc(/^\d+$/.test(numShow)?String(+numShow):numShow)+'</span> dell’espansione '+esc(set.name)+(set.name_it?' ('+esc(set.name_it)+')':'')+'</dd>')+'</dl>';
   /* Copie */
   h += '<div class="sec"><h2>Le mie copie</h2><span class="mut">'+plural(o,'copia','copie')+'</span></div><div class="panel tight">';
   if(items.length){
     h += items.map(function(it){
       return '<div class="variant"><div><b>'+esc(LANGS[it.lang])+' · '+esc(EDS[it.ed])+'</b><br>'+condBadge(it.cond)+' <small>'+esc(condName(it.cond))+'</small><br>'+
-        '<button class="link linkbtn" data-a="inv-price" data-i="'+it.id+'">'+(it.price!=null ? eur(it.price)+' a copia · modifica' : 'Aggiungi il tuo prezzo')+'</button></div>'+
+        '<button class="link linkbtn" data-a="inv-price" data-i="'+it.id+'">'+(it.price!=null ? eur(it.price)+' a copia · modifica' : 'Aggiungi il tuo prezzo')+'</button>'+
+        '<br><button class="link linkbtn" data-a="'+(hasPh(it)?'ph-view':'ph-edit')+'" data-i="'+it.id+'" data-u="'+S.me+'">'+ic('camera','style="width:15px;height:15px;vertical-align:-2px"')+' '+(hasPh(it)?'Foto fronte e retro':'Aggiungi foto fronte e retro')+'</button>'+
+        (hasPh(it)?' · <button class="link linkbtn" data-a="ph-edit" data-i="'+it.id+'">cambia</button>':'')+'</div>'+
         '<div class="row" style="gap:6px"><div class="stepper" role="group" aria-label="Quantità '+esc(LANGS[it.lang]+' '+condName(it.cond))+'"><button data-a="inv-step" data-i="'+it.id+'" data-d="-1" aria-label="Togli una copia">−</button><output>'+it.qty+'</output><button data-a="inv-step" data-i="'+it.id+'" data-d="1" aria-label="Aggiungi una copia">+</button></div>'+
         '<button class="icon-btn" data-a="inv-del" data-i="'+it.id+'" aria-label="Rimuovi questa variante">'+ic('trash')+'</button></div></div>';
     }).join('');
@@ -2865,6 +3024,7 @@ VIEWS.scan = function(){
     var pick = SC.pick;
     h += (SC.phase==='manual' ? '<details class="panel" style="margin-top:12px"><summary class="link" style="min-height:40px;display:flex;align-items:center;cursor:pointer">Oppure scegli la carta dall’elenco</summary>' : '<div class="panel" style="margin-top:12px"><h3>Conferma e salva</h3>')+
       '<form data-f="sc-save" style="margin-top:12px">'+cardPicker(pick||'')+variantFields(SC.read&&SC.read.lang||'EN','UNL','NM')+
+      (SC.img?'<label class="check"><input type="checkbox" name="usescan" checked> <span><b>Usa la foto scattata come fronte</b><br><small>Chi cerca la carta vede la tua copia. Puoi aggiungere anche il retro qui sotto.</small></span></label>':'')+photoSlots(null, SC.img?'Il fronte lo prendiamo dalla foto dello scanner, se non ne scegli un’altra.':null)+
       '<p class="note" style="margin:-4px 0 12px">Lo scanner riconosce codice e nome. Edizione, condizione o gradazione e prezzo li scegli tu.</p>'+
       '<label class="check"><input type="checkbox" name="trade" checked> <span><b>Disponibile per lo scambio</b><br><small>Chi la cerca la vede nel tuo profilo, con condizione o gradazione e prezzo.</small></span></label>'+
       '<div class="row wrap"><button class="btn primary" type="submit">Salva nel profilo</button><button class="btn" type="button" data-a="sc-reset">Scansiona un’altra</button></div></form>'+(SC.phase==='manual'?'</details>':'</div>');
@@ -2964,10 +3124,15 @@ function selfTest(){
     var sara = M.list.filter(function(m){ return m.uid==='sara'; })[0];
     ok(!!sara && sara.take.indexOf('BS-004')>=0 && sara.give.indexOf('BS-058')>=0, 'Scambio Pokémon con Sara: MALA riceve Charizard (BS-004) e dà Pikachu (BS-058)');
     ok(normCode('LOB-EN005')==='LOB-005' && normCode('lob 5')==='LOB-005' && normCode('LOB-IT005')==='LOB-005', 'Codice Yu-Gi-Oh! letto con o senza lingua e zeri');
+    var sx = U('sara').inv.filter(function(i){ return i.card==='BS-004' && i.cond==='LP'; })[0];
+    ok(hasPh(sx) && /^data:image\/jpeg/.test(phGet(sx.ph.f)||'') && /^data:image\/jpeg/.test(phGet(sx.ph.b)||''), 'Foto fronte e retro: il Charizard LP di Sara ha due foto d’esempio');
+    ok(phBtn('sara','BS-004','LP').indexOf('data-a="ph-view"')>=0 && phBtn('sara','BS-004','GD')==='', 'Icona foto solo sulla copia che ha le foto');
+    ok(normCode('OP01-024')==='OP01-024' && normCode('op01 120')==='OP01-120' && normCode('ST01001')==='ST01-001' && CARD['OP01-024'].game==='opc' && SET['OP-01'].game==='opc', 'Codice One Piece: OP01-024, ST01-001');
+    ok(myIds('giulia','opc').indexOf('OP01-120')>=0 && wants('mala','OP01-120'), 'One Piece: Giulia ha Shanks, MALA lo cerca');
     ok(normCode('BS 58')==='BS-058' && normCode('MEW-025')==='MEW-025', 'Codice Pokémon: sigla e numero');
     ok(searchCards('pikachu').some(function(c){ return c.id==='BS-058'; }) && searchCards('Drago Bianco').some(function(c){ return c.id==='LOB-001'; }), 'Ricerca per nome inglese e italiano');
     if(CATALOG.ygo.st==='done' && CATALOG.pkm.st==='done'){
-      ok(SETS.filter(function(s){return s.game==='ygo'}).length > 600 && SETS.filter(function(s){return s.game==='pkm'}).length > 150, 'Catalogo completo caricato: '+SETS.length+' espansioni, '+CARDS.length+' carte');
+      ok(SETS.filter(function(s){return s.game==='ygo'}).length > 600 && SETS.filter(function(s){return s.game==='pkm'}).length > 150 && SETS.filter(function(s){return s.game==='opc'}).length > 50 && !!CARD['OP01-EN001'] && CARD['OP01-EN001'].game==='ygo', 'Catalogo completo caricato: '+SETS.length+' espansioni, '+CARDS.length+' carte');
       ok(SET.LOB.cards.length > 120 && CARD['LOB-121'].name==='Left Leg of the Forbidden One', 'LOB completa e con i numeri reali');
     }
     ok(M.list[0] && M.list[0].uid==='luna', 'Il miglior abbinamento è Luna');
@@ -3047,7 +3212,7 @@ function selfTest(){
   window.__selftest = {pass:pass,total:out.length,out:out};
 }
 /* Testi legali generati da un'unica fonte (vedi docs/PRIVACY-E-COOKIE.md). Da far rivedere a un legale. */
-var LEGAL_PRIVACY = [["Chi tratta i tuoi dati", "<p>I dati sono trattati da {TITOLARI}, {CITTA}, che gestiscono insieme MISSIN IT. come <b>contitolari del trattamento</b> (art. 26 del Regolamento UE 2016/679, “GDPR”). Hanno un accordo interno che stabilisce chi fa cosa; il contenuto essenziale è disponibile su richiesta.</p><p>Per qualsiasi domanda o richiesta sulla privacy scrivi a <b>{EMAIL}</b>. Puoi rivolgerti a uno qualsiasi dei contitolari: la richiesta vale per tutti.</p>"], ["A chi è rivolto il servizio", "<p>MISSIN IT. è un servizio gratuito per lo scambio di carte collezionabili tra privati, <b>accessibile solo su invito</b> ai membri della community. È riservato a chi ha <b>almeno {ETA} anni</b>.</p>"], ["Quali dati trattiamo", "<ul><li><b>Registrazione:</b> nome, cognome, email, nickname, password (salvata solo in forma cifrata irreversibile, nessuno può leggerla), il messaggio “Chi sei?” per l’approvazione, la dichiarazione di età, la data di iscrizione e, se approvato, chi ti ha approvato e quando.</li><li><b>Profilo (facoltativo):</b> bio, zona e provincia, preferenza di consegna, colore dell’avatar, impostazioni di visibilità.</li><li><b>Collezione:</b> carte possedute e cercate, lingua, edizione, condizione, disponibilità allo scambio, annunci Cerco/Offro.</li><li><b>Scambi:</b> proposte, accordi, conferme di consegna, eventuali contestazioni e recensioni.</li><li><b>Chat:</b> messaggi e foto che invii. Le foto vengono ricodificate dal server, che elimina i metadati (EXIF, compresa la posizione GPS).</li><li><b>Scanner:</b> la foto della carta viene letta <b>solo sul tuo dispositivo</b>; al server arriva solo il testo riconosciuto (nome e codice della carta), mai la foto.</li><li><b>Moderazione:</b> segnalazioni che fai o che ti riguardano, con motivo e azioni prese dai moderatori.</li><li><b>Dati tecnici:</b> il cookie di sessione (vedi la cookie policy); contatori contro gli abusi, che usano l’IP e l’email solo in forma cifrata (hash) e vengono cancellati dopo 24 ore; registri degli errori del server; i registri di accesso tenuti dal fornitore di hosting.</li></ul><p>Non chiediamo e non vogliamo dati particolari (salute, opinioni politiche, ecc.), telefono, indirizzo o dati di pagamento: non scriverli nel profilo o negli annunci.</p>"], ["Perché li trattiamo e su quale base", "<ul><li><b>Fornirti il servizio</b> (account, album, abbinamenti, chat, proposte, recensioni, email di servizio come conferma, reset password e approvazione): esecuzione del contratto, cioè delle <a class=\"link\" href=\"#/termini\">condizioni d’uso</a> che accetti iscrivendoti (art. 6.1.b GDPR).</li><li><b>Approvare le iscrizioni e mantenere la community chiusa, proteggere gli utenti, prevenire abusi e truffe, gestire segnalazioni e contestazioni:</b> legittimo interesse dei contitolari e degli utenti a un ambiente sicuro (art. 6.1.f GDPR).</li><li><b>Rispettare obblighi di legge</b> o richieste delle autorità: art. 6.1.c GDPR.</li></ul><p><b>Non facciamo</b> pubblicità, profilazione a fini commerciali, vendita o cessione di dati. Gli abbinamenti tra album sono calcolati in automatico ma sono solo suggerimenti: non producono decisioni con effetti giuridici su di te.</p><p>I dati di registrazione sono necessari per creare l’account; quelli del profilo sono facoltativi.</p>"], ["Chi può vedere i tuoi dati", "<ul><li><b>Gli altri membri:</b> nickname, avatar, bio, recensioni, annunci; la zona solo se scegli di mostrarla; l’album solo se lo rendi visibile.</li><li><b>Chi scrive con te:</b> i messaggi e le foto della vostra conversazione.</li><li><b>I moderatori</b> (i contitolari): i dati delle richieste di accesso; dei contenuti segnalati vedono solo l’elemento segnalato (per esempio il singolo messaggio), non le intere conversazioni.</li><li><b>Nome, cognome ed email</b> non vengono mai mostrati agli altri utenti.</li></ul>"], ["Fornitori e destinatari", "<ul><li><b>Hosting, database e posta elettronica:</b> {HOSTING}, che tratta i dati per nostro conto come responsabile del trattamento (art. 28 GDPR).</li><li>Eventuali consulenti tecnici o legali, solo se necessario e con obbligo di riservatezza; autorità pubbliche quando la legge lo richiede.</li><li><b>Link esterni</b> (eBay, Cardmarket, database Konami): si aprono solo se li tocchi e quei siti applicano le proprie informative.</li></ul><p>I dati sono conservati su server nell’Unione europea. Non li trasferiamo fuori dall’UE.</p>"], ["Per quanto tempo li conserviamo", "<ul><li><b>Account:</b> finché resta attivo. Quando lo elimini, nome, cognome, email, profilo, collezione, annunci, notifiche e foto vengono cancellati subito; il nickname viene sostituito. I messaggi già inviati restano visibili all’altra persona come “Utente eliminato”, perché fanno parte anche della sua conversazione.</li><li><b>Richiesta di accesso rifiutata:</b> cancellata subito.</li><li><b>Link di conferma e di reset:</b> scadono dopo 48 ore (conferma) e 1 ora (password) e vengono cancellati periodicamente.</li><li><b>Contatori contro gli abusi:</b> 24 ore.</li><li><b>Sessione:</b> fino all’uscita o alla chiusura del browser; sul server al massimo 14 giorni.</li><li><b>Segnalazioni e contestazioni:</b> per il tempo necessario a gestirle e a difendere i diritti degli utenti o dei contitolari in caso di controversia.</li><li><b>Registri tecnici e copie di sicurezza:</b> per il tempo necessario a risolvere problemi e garantire la sicurezza, poi cancellati periodicamente.</li></ul>"], ["I tuoi diritti", "<p>Puoi chiedere in ogni momento <b>accesso, rettifica, cancellazione, limitazione</b> e <b>portabilità</b> dei tuoi dati, e <b>opporti</b> ai trattamenti basati sul legittimo interesse (artt. 15-22 GDPR).</p><p>Molte cose le fai da solo: dal profilo puoi modificare i tuoi dati, <b>scaricare tutti i tuoi dati</b> in un file e <b>eliminare l’account</b>. Per il resto scrivi a {EMAIL}: rispondiamo entro un mese.</p><p>Se ritieni che il trattamento violi la legge puoi presentare reclamo al <b>Garante per la protezione dei dati personali</b> (garanteprivacy.it).</p>"], ["Minori", "<p>Il servizio è riservato a chi ha almeno {ETA} anni: sotto questa età il consenso spetta ai genitori (art. 2-quinquies del Codice privacy). Se scopriamo che un account appartiene a una persona più giovane, lo cancelliamo. Ai ragazzi tra {ETA} e 18 anni consigliamo di parlarne con un genitore, soprattutto prima di incontrare qualcuno per uno scambio.</p>"], ["Sicurezza", "<p>Usiamo connessione cifrata (HTTPS), password salvate solo in forma cifrata, cookie protetti, foto senza metadati, accesso al pannello di moderazione solo per i moderatori e limiti contro i tentativi ripetuti. In caso di violazione dei dati che possa creare rischi per te, avvisiamo il Garante entro 72 ore e, se il rischio è elevato, anche te.</p>"], ["Modifiche", "<p>Se cambiamo questa informativa aggiorniamo la data qui sotto; per modifiche importanti ti avvisiamo nell’app.</p>"]];
+var LEGAL_PRIVACY = [["Chi tratta i tuoi dati", "<p>I dati sono trattati da {TITOLARI}, {CITTA}, che gestiscono insieme MISSIN IT. come <b>contitolari del trattamento</b> (art. 26 del Regolamento UE 2016/679, “GDPR”). Hanno un accordo interno che stabilisce chi fa cosa; il contenuto essenziale è disponibile su richiesta.</p><p>Per qualsiasi domanda o richiesta sulla privacy scrivi a <b>{EMAIL}</b>. Puoi rivolgerti a uno qualsiasi dei contitolari: la richiesta vale per tutti.</p>"], ["A chi è rivolto il servizio", "<p>MISSIN IT. è un servizio gratuito per lo scambio di carte collezionabili tra privati, <b>accessibile solo su invito</b> ai membri della community. È riservato a chi ha <b>almeno {ETA} anni</b>.</p>"], ["Quali dati trattiamo", "<ul><li><b>Registrazione:</b> nome, cognome, email, nickname, password (salvata solo in forma cifrata irreversibile, nessuno può leggerla), il messaggio “Chi sei?” per l’approvazione, la dichiarazione di età, la data di iscrizione e, se approvato, chi ti ha approvato e quando.</li><li><b>Profilo (facoltativo):</b> bio, zona e provincia, preferenza di consegna, colore dell’avatar, impostazioni di visibilità.</li><li><b>Collezione:</b> carte possedute e cercate, lingua, edizione, condizione, disponibilità allo scambio, annunci Cerco/Offro.</li><li><b>Scambi:</b> proposte, accordi, conferme di consegna, eventuali contestazioni e recensioni.</li><li><b>Chat:</b> messaggi e foto che invii. Le foto vengono ricodificate dal server, che elimina i metadati (EXIF, compresa la posizione GPS). Le <b>foto fronte e retro delle tue copie</b> sono facoltative: le vede solo chi è iscritto alla community e può vedere il tuo album o sta trattando con te uno scambio; quando togli la foto, elimini la copia o il profilo vengono cancellate. Fotografa solo la carta: niente volti, documenti, indirizzi o altro che ti riguardi.</li><li><b>Scanner:</b> la foto della carta viene letta <b>solo sul tuo dispositivo</b>; al server arriva solo il testo riconosciuto (nome e codice della carta), mai la foto.</li><li><b>Moderazione:</b> segnalazioni che fai o che ti riguardano, con motivo e azioni prese dai moderatori.</li><li><b>Dati tecnici:</b> il cookie di sessione (vedi la cookie policy); contatori contro gli abusi, che usano l’IP e l’email solo in forma cifrata (hash) e vengono cancellati dopo 24 ore; registri degli errori del server; i registri di accesso tenuti dal fornitore di hosting.</li></ul><p>Non chiediamo e non vogliamo dati particolari (salute, opinioni politiche, ecc.), telefono, indirizzo o dati di pagamento: non scriverli nel profilo o negli annunci.</p>"], ["Perché li trattiamo e su quale base", "<ul><li><b>Fornirti il servizio</b> (account, album, abbinamenti, chat, proposte, recensioni, email di servizio come conferma, reset password e approvazione): esecuzione del contratto, cioè delle <a class=\"link\" href=\"#/termini\">condizioni d’uso</a> che accetti iscrivendoti (art. 6.1.b GDPR).</li><li><b>Approvare le iscrizioni e mantenere la community chiusa, proteggere gli utenti, prevenire abusi e truffe, gestire segnalazioni e contestazioni:</b> legittimo interesse dei contitolari e degli utenti a un ambiente sicuro (art. 6.1.f GDPR).</li><li><b>Rispettare obblighi di legge</b> o richieste delle autorità: art. 6.1.c GDPR.</li></ul><p><b>Non facciamo</b> pubblicità, profilazione a fini commerciali, vendita o cessione di dati. Gli abbinamenti tra album sono calcolati in automatico ma sono solo suggerimenti: non producono decisioni con effetti giuridici su di te.</p><p>I dati di registrazione sono necessari per creare l’account; quelli del profilo sono facoltativi.</p>"], ["Chi può vedere i tuoi dati", "<ul><li><b>Gli altri membri:</b> nickname, avatar, bio, recensioni, annunci; la zona solo se scegli di mostrarla; l’album solo se lo rendi visibile.</li><li><b>Chi scrive con te:</b> i messaggi e le foto della vostra conversazione.</li><li><b>I moderatori</b> (i contitolari): i dati delle richieste di accesso; dei contenuti segnalati vedono solo l’elemento segnalato (per esempio il singolo messaggio), non le intere conversazioni.</li><li><b>Nome, cognome ed email</b> non vengono mai mostrati agli altri utenti.</li></ul>"], ["Fornitori e destinatari", "<ul><li><b>Hosting, database e posta elettronica:</b> {HOSTING}, che tratta i dati per nostro conto come responsabile del trattamento (art. 28 GDPR).</li><li>Eventuali consulenti tecnici o legali, solo se necessario e con obbligo di riservatezza; autorità pubbliche quando la legge lo richiede.</li><li><b>Link esterni</b> (eBay, Cardmarket, database Konami): si aprono solo se li tocchi e quei siti applicano le proprie informative.</li></ul><p>I dati sono conservati su server nell’Unione europea. Non li trasferiamo fuori dall’UE.</p>"], ["Per quanto tempo li conserviamo", "<ul><li><b>Account:</b> finché resta attivo. Quando lo elimini, nome, cognome, email, profilo, collezione, annunci, notifiche e foto vengono cancellati subito; il nickname viene sostituito. I messaggi già inviati restano visibili all’altra persona come “Utente eliminato”, perché fanno parte anche della sua conversazione.</li><li><b>Richiesta di accesso rifiutata:</b> cancellata subito.</li><li><b>Link di conferma e di reset:</b> scadono dopo 48 ore (conferma) e 1 ora (password) e vengono cancellati periodicamente.</li><li><b>Contatori contro gli abusi:</b> 24 ore.</li><li><b>Sessione:</b> fino all’uscita o alla chiusura del browser; sul server al massimo 14 giorni.</li><li><b>Segnalazioni e contestazioni:</b> per il tempo necessario a gestirle e a difendere i diritti degli utenti o dei contitolari in caso di controversia.</li><li><b>Registri tecnici e copie di sicurezza:</b> per il tempo necessario a risolvere problemi e garantire la sicurezza, poi cancellati periodicamente.</li></ul>"], ["I tuoi diritti", "<p>Puoi chiedere in ogni momento <b>accesso, rettifica, cancellazione, limitazione</b> e <b>portabilità</b> dei tuoi dati, e <b>opporti</b> ai trattamenti basati sul legittimo interesse (artt. 15-22 GDPR).</p><p>Molte cose le fai da solo: dal profilo puoi modificare i tuoi dati, <b>scaricare tutti i tuoi dati</b> in un file e <b>eliminare l’account</b>. Per il resto scrivi a {EMAIL}: rispondiamo entro un mese.</p><p>Se ritieni che il trattamento violi la legge puoi presentare reclamo al <b>Garante per la protezione dei dati personali</b> (garanteprivacy.it).</p>"], ["Minori", "<p>Il servizio è riservato a chi ha almeno {ETA} anni: sotto questa età il consenso spetta ai genitori (art. 2-quinquies del Codice privacy). Se scopriamo che un account appartiene a una persona più giovane, lo cancelliamo. Ai ragazzi tra {ETA} e 18 anni consigliamo di parlarne con un genitore, soprattutto prima di incontrare qualcuno per uno scambio.</p>"], ["Sicurezza", "<p>Usiamo connessione cifrata (HTTPS), password salvate solo in forma cifrata, cookie protetti, foto senza metadati, accesso al pannello di moderazione solo per i moderatori e limiti contro i tentativi ripetuti. In caso di violazione dei dati che possa creare rischi per te, avvisiamo il Garante entro 72 ore e, se il rischio è elevato, anche te.</p>"], ["Modifiche", "<p>Se cambiamo questa informativa aggiorniamo la data qui sotto; per modifiche importanti ti avvisiamo nell’app.</p>"]];
 var LEGAL_COOKIE = [["Cosa usiamo", "<p>MISSIN IT. usa <b>un solo cookie, tecnico</b>:</p><ul><li><b>missing_sid</b> · cookie di sessione del nostro sito. Serve a tenerti collegato e a proteggere i moduli da invii falsificati. Dura fino all’uscita o alla chiusura del browser; non è leggibile dagli script della pagina (HttpOnly), viaggia solo su connessione cifrata (Secure) e non viene inviato ad altri siti (SameSite=Lax).</li></ul><p>Inoltre, <b>solo se usi lo scanner</b>, il browser salva nella propria memoria (IndexedDB) il modello per leggere il testo delle carte (circa 3 MB), per non doverlo scaricare ogni volta. Non contiene dati personali.</p>"], ["Cosa NON usiamo", "<p>Nessun cookie di analisi o statistica, di pubblicità, di profilazione o di terze parti. Nessun pulsante o pixel di social network. Caratteri e librerie sono serviti dal nostro sito, senza contattare altri servizi.</p>"], ["Serve il tuo consenso?", "<p>No. I cookie e gli strumenti strettamente necessari a fornire il servizio che chiedi non richiedono consenso (art. 122 del Codice privacy e Linee guida del Garante sui cookie del 10 giugno 2021). Per questo non mostriamo un banner.</p>"], ["Siti esterni", "<p>Se apri un link esterno (per esempio Cardmarket o il database Konami), quei siti possono usare i propri cookie secondo le loro informative.</p>"], ["Come gestirli", "<p>Puoi cancellare cookie e dati dei siti dalle impostazioni del browser. Se blocchi il cookie di sessione non potrai accedere al tuo account; se cancelli i dati dello scanner, il modello verrà riscaricato al prossimo uso.</p>"], ["Contatti", "<p>Per domande scrivi a {EMAIL}. Le informazioni complete sul trattamento dei dati sono nell’informativa privacy.</p>"]];
 var LEGAL_TERMS = [["1. Cosa è MISSIN IT.", "<p>MISSIN IT. è un servizio <b>gratuito</b>, gestito da {TITOLARI} (“noi”), che permette ai membri di una community di tenere l’album delle proprie carte collezionabili, trovare chi ha le carte che cercano e accordarsi per <b>scambiarle tra privati</b>.</p><p>MISSIN IT. <b>non vende carte, non incassa pagamenti, non applica commissioni e non partecipa agli scambi</b>: mette solo in contatto i membri. Iscrivendoti accetti queste condizioni; il trattamento dei dati è descritto nell’informativa privacy.</p>"], ["2. Chi può iscriversi", "<ul><li>Il servizio è <b>accessibile solo su invito</b>: ogni richiesta viene approvata o rifiutata dai moderatori, a loro giudizio.</li><li>Devi avere <b>almeno {ETA} anni</b>. Se sei minorenne, ti chiediamo di usare il servizio con la consapevolezza di un genitore.</li><li>Un solo account per persona, con dati veri. L’account è personale: non cederlo e custodisci la password. Sei responsabile di ciò che avviene con il tuo account.</li><li>Non diffondere pubblicamente il codice della community.</li></ul>"], ["3. Gli scambi sono tra voi", "<ul><li>Ogni scambio è un accordo <b>solo tra i due membri</b> che lo concludono. Noi non siamo parte dell’accordo e non garantiamo autenticità, condizione, valore o consegna delle carte.</li><li>Chi offre una carta deve descriverla in modo onesto, compresa la condizione (Mint, Near Mint, …). Controlla le carte prima di consegnare le tue.</li><li>I <b>prezzi</b> e le <b>gradazioni</b> (società e voto) li inserisce chi possiede la carta. Noi non li controlliamo e non garantiamo che siano corretti: prima di accettare verificate in chat, anche con foto.</li><li>Consegna a mano o spedizione si concordano tra voi e sono a vostro rischio: segui i consigli per scambiare in sicurezza.</li><li>Se qualcosa va storto puoi aprire una contestazione o segnalare l’utente: i moderatori possono intervenire sugli account, ma non rimborsano né sostituiscono carte.</li></ul>"], ["4. Regole di comportamento", "<p>Usando MISSIN IT. ti impegni a <b>non</b>:</p><ul><li>offrire o scambiare carte <b>false, contraffatte o rubate</b>, o descrivere una carta in modo ingannevole;</li><li>usare il servizio per <b>vendere</b> o per un’attività commerciale o professionale, o chiedere soldi agli altri membri;</li><li>insultare, minacciare, molestare o discriminare; inviare contenuti violenti, sessuali, illegali o spam;</li><li>avere comportamenti inappropriati verso i minori;</li><li>pubblicare dati personali di altre persone (telefono, indirizzo, foto) senza il loro consenso;</li><li>creare account falsi, fingerti un’altra persona, aggirare un blocco o una sospensione;</li><li>usare programmi automatici per copiare dati o sovraccaricare il servizio, o cercare di accedere ad aree non tue.</li></ul>"], ["5. I tuoi contenuti", "<p>Sei responsabile di ciò che pubblichi (profilo, annunci, messaggi, foto, recensioni) e devi averne il diritto. Ci concedi, gratuitamente e solo per far funzionare il servizio, il permesso di conservarli e mostrarli agli altri membri secondo le tue impostazioni. Il permesso termina quando li cancelli o elimini l’account, salvo i messaggi già inviati, che restano nella conversazione dell’altra persona.</p>"], ["6. Segnalazioni e moderazione", "<ul><li>Puoi segnalare utenti, messaggi, annunci e scambi con il pulsante <b>Segnala</b>, o scrivendo a {EMAIL}. Lo stesso indirizzo è il punto di contatto per le autorità, in italiano.</li><li>I moderatori esaminano le segnalazioni con attenzione e in modo imparziale. Possono rimuovere contenuti, sospendere o chiudere account, in proporzione alla gravità; nei casi gravi anche subito.</li><li>Se interveniamo su un tuo contenuto o account ti comunichiamo il motivo, salvo quando la legge lo impedisce. Puoi chiedere un riesame scrivendo a {EMAIL}.</li><li>I reati possono essere segnalati alle autorità.</li></ul>"], ["7. Marchi e immagini", "<p>MISSIN IT. è un servizio indipendente, <b>non affiliato né approvato da Konami</b>. Yu-Gi-Oh! e i nomi delle carte appartengono ai rispettivi titolari e sono usati solo per identificare le carte. Le illustrazioni dell’app sono generate; le immagini ufficiali non sono incluse. Nome, logo e codice di MISSIN IT. appartengono ai gestori.</p>"], ["8. Disponibilità e responsabilità", "<p>Il servizio è gratuito e viene offerto così com’è: facciamo il possibile perché funzioni bene, ma possono esserci interruzioni, errori o perdite di dati. Non rispondiamo dei comportamenti dei membri né degli scambi tra loro. Restano salvi i casi di dolo o colpa grave e i diritti che la legge non consente di limitare.</p>"], ["9. Durata, chiusura e modifiche", "<ul><li>Puoi eliminare il tuo account quando vuoi dal profilo.</li><li>Possiamo chiudere il servizio avvisando almeno 30 giorni prima, così puoi scaricare i tuoi dati, salvo motivi urgenti.</li><li>Se cambiamo queste condizioni ti avvisiamo nell’app prima che valgano. Se non le accetti puoi eliminare l’account.</li></ul>"], ["10. Legge applicabile e contatti", "<p>Si applica la legge italiana. Per qualsiasi domanda scrivi a {EMAIL}.</p>"]];
 
@@ -3286,6 +3451,7 @@ var A = {
       if(!y) return;
       S = seed(); MSEL = {}; chatPages = {}; drafts = {}; AF = {set:'LOB',q:'',st:'all',rar:'',lang:'',cond:'',ed:'',view:'binder'}; SC.session=[]; SC.phase='idle'; SC.img=null; SC.steps=[]; CF={kind:'',set:'',zone:false};
       if(Store.mode==='local') saveNow();
+      phGc();
       nav('#/home'); toast('Demo ripristinata: sei di nuovo MALA.','ok');
     });
   },
@@ -3323,7 +3489,7 @@ var F = {
     if(f.wishonly.checked){ if(!wants(S.me,c)) me().wish.push(c); closeSheet(true,true); commit(CARD[c].name+' aggiunta alle carte che cerchi.'); return; }
     var q = Number(f.qty.value); if(!(q>=1 && q<=9999 && Math.floor(q)===q)){ toast('Quantità non valida (1–9999).','bad'); return; }
     var pr = parsePrice(f.price.value); if(pr.err){ toast('Prezzo non valido: scrivi un importo in euro, per esempio 12,50.','bad'); return; }
-    addCopies(S.me, c, q, f.lang.value, f.ed.value, formCond(f), pr.v);
+    addCopies(S.me, c, q, f.lang.value, f.ed.value, formCond(f), pr.v, formPh(f)); phGc();
     closeSheet(true,true); commit(plural(q,'copia aggiunta','copie aggiunte')+': '+CARD[c].name+'.');
   },
   'trade-cfg': function(f){
@@ -3384,7 +3550,9 @@ var F = {
     var pr = parsePrice(f.price.value); if(pr.err){ toast('Prezzo non valido: scrivi un importo in euro, per esempio 12,50.','bad'); return; }
     var x = me(), prevOff = offerable(S.me,c), k = x.cfg[c] || {}, cond = formCond(f);
     var prev = x.inv.filter(function(i){return i.card===c}).map(function(i){return i.cond}).sort(function(a,b){return condRank(a)-condRank(b)});
-    addCopies(S.me, c, q, f.lang.value, f.ed.value, cond, pr.v); SC.session.unshift(c);
+    var ph = formPh(f);
+    if(f.usescan && f.usescan.checked && SC.img && !(ph && ph.f)){ try{ ph = ph || {}; ph.f = phPut(SC.img); }catch(e){ toast(e.message,'bad'); } }
+    addCopies(S.me, c, q, f.lang.value, f.ed.value, cond, pr.v, ph); phGc(); SC.session.unshift(c);
     if(f.trade.checked){
       /* La carta appena scansionata va a disposizione: anche se è l’unica copia. */
       if(k.offer!=null && k.offer!=='') k.offer = prevOff + q;
@@ -3432,6 +3600,8 @@ function accDecide(id, ok){
   (S.accessLog = S.accessLog||[]).push({nick:q.nick, ok:ok, ts:Date.now()});
   commit(ok ? q.nick+' approvato: online riceve un’email di benvenuto e può entrare.' : 'Richiesta di '+q.nick+' rifiutata: online i suoi dati vengono cancellati.');
 }
+/* Foto fronte e retro (036-photos.js) */
+Object.assign(A, PH_A); Object.assign(IN, PH_IN); Object.assign(F, PH_F);
 function boot(){
   buildShell();
   document.addEventListener('click', function(e){
@@ -3477,8 +3647,11 @@ function boot(){
 window.addEventListener('error', function(e){ if(window.toast && $('#toasts')) toast('Si è verificato un errore: '+(e.message||'sconosciuto')+'. I tuoi dati sono al sicuro; prova a ricaricare.','bad'); });
 /* Avvio: se la demo salvata usa carte del catalogo completo, prima lo carica; altrimenti mostra subito la pagina e lo carica dietro. */
 function startCatalog(){
+  /* Demo già salvata prima delle foto: aggiunge una volta le foto d’esempio al Charizard di Sara */
+  if(!S.phDemo){ S.phDemo = 1; var sx = S.users.sara && S.users.sara.inv.filter(function(i){ return i.card==='BS-004' && i.cond==='LP'; })[0]; if(sx && !sx.ph) sx.ph = {f:'demo-f-BS-004', b:'demo-b-BS-004'}; save(); }
+  phGc();
   if(unknownIds() && catalogOnline()){
-    $('#view').innerHTML = '<div class="empty"><h3>Carico il catalogo completo…</h3><p>Yu-Gi-Oh! e Pokémon: serve qualche secondo solo la prima volta.</p></div>';
+    $('#view').innerHTML = '<div class="empty"><h3>Carico il catalogo completo…</h3><p>Yu-Gi-Oh!, Pokémon e One Piece: serve qualche secondo solo la prima volta.</p></div>';
     loadAllGames().then(function(){ stubUnknown(); render(); });
     return;
   }
