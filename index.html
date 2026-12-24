@@ -340,6 +340,37 @@ th{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;lett
 .lg-row .cb{margin-top:2px;flex:none}
 .cb.gr{background:#f4d35e;color:#2b2200;min-width:44px}
 .pricehelp{margin:-4px 0 14px}.pricehelp .note{margin-bottom:8px}
+.intro{margin:14px 0;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--s1)}
+.intro h2{font-size:18px}
+.steps{margin:12px 0 0;padding:0;list-style:none;counter-reset:st;display:grid;gap:10px}
+.steps li{counter-increment:st;display:grid;grid-template-columns:34px 1fr;column-gap:10px;align-items:start}
+.steps li b,.steps li span{grid-column:2}
+.steps li::before{content:counter(st);grid-column:1;grid-row:1 / span 2;flex:none;width:30px;height:30px;border-radius:50%;background:var(--ac);color:var(--ac-ink,#111);font-weight:800;display:flex;align-items:center;justify-content:center}
+.steps li b{font-size:15.5px}
+.steps li span{color:var(--mut);font-size:14px;line-height:1.4}
+.bigacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.bigact{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border-radius:16px;border:1px solid var(--line2,var(--line));background:var(--s2);color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer;min-height:96px}
+.bigact svg{width:26px;height:26px;margin-bottom:4px}
+.bigact b{font-size:15.5px;line-height:1.2}
+.bigact small{color:var(--mut);font-size:12.5px;line-height:1.3}
+.bigact.primary{background:var(--ac);color:var(--ac-ink,#111);border-color:var(--ac)}
+.bigact.primary small{color:inherit;opacity:.75}
+@media (max-width:520px){.bigacts{grid-template-columns:1fr}.bigact{flex-direction:row;align-items:center;min-height:64px;flex-wrap:wrap;column-gap:12px}.bigact svg{margin:0}.bigact small{flex-basis:100%;padding-left:38px;margin-top:-4px}}
+.gameseg button{min-height:38px;padding:0 14px;font-weight:700}
+.cpk .cpk-cur:empty{display:none}
+.cpk-opt .cd,.cpk-sel .cd{width:44px;flex:none}
+.cpk-sel{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--ac);border-radius:12px;background:var(--s2);margin-bottom:8px}
+.cpk-sel b{font-size:15px}
+.cpk-res{display:grid;gap:6px;margin-top:8px;max-height:320px;overflow:auto}
+.cpk-opt{display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--s1);color:inherit;font:inherit;cursor:pointer;min-height:56px}
+.cpk-opt:hover,.cpk-opt:focus-visible{border-color:var(--ac)}
+.cpk-opt small{color:var(--mut)}
+.sp-list{display:grid;gap:6px}
+.sp-item{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--s1);color:inherit;text-decoration:none;min-height:56px}
+.sp-item:hover,.sp-item:focus-visible{border-color:var(--ac)}
+.sp-item .mono{min-width:54px;font-weight:700;color:var(--ac)}
+.sp-item small{color:var(--mut)}
+.set-tabs button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .conds .pr{margin-left:4px;color:var(--fg);font-weight:700}
 .kindseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 12px}
 .kindseg span{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--s2);font-weight:700;font-size:14px;cursor:pointer}
@@ -561,8 +592,8 @@ body.in-thread .toasts{bottom:calc(84px + var(--sab))}
    Stato condiviso tra profili nella stessa pagina. Il cambio profilo esiste
    solo in questa demo: nella versione online ogni utente ha il proprio account.
    ========================================================================= */
-var MISSING_VERSION = '1.0.0-demo';
-var KEY = 'missing-demo-v1';
+var MISSING_VERSION = '1.1.0-demo';
+var KEY = 'missing-demo-v2';  /* v2: catalogo completo e codici reali delle carte di esempio */
 /* Richieste di accesso di prova (community su invito). Dati fittizi, email @example.com. */
 function demoAccess(){ var h = 3600000, t = Date.now(); return [
   {id:'acc1', nick:'Comix_Ale', name:'Alessio P.', email:'ale@example.com', note:'Alessio del gruppo comics del giovedì', ts:t-5*h},
@@ -585,12 +616,12 @@ var COND_INFO = {
   LP:'Usura evidente: graffi, bordi segnati o piccole pieghe agli angoli.',
   PL:'Molto usata: pieghe, graffi marcati, bordi rovinati. Ancora giocabile in bustina.',
   PO:'Danneggiata: pieghe forti, strappi, macchie, scritte o umidità.'};
-var RAR = {C:'Comune',R:'Rara',SR:'Super Rara',UR:'Ultra Rara',ScR:'Rara Segreta'};
+var RAR = {C:'Comune',R:'Rara',SR:'Super Rara',UR:'Ultra Rara',ScR:'Rara Segreta',UtR:'Rara Ultimate',SP:'Short Print',SSP:'Super Short Print'};
 var RAR_ORDER = {C:0,R:1,SR:2,UR:3,ScR:4};
-var TYPES = {M:'Mostro',S:'Magia',T:'Trappola'};
+var TYPES = {M:'Mostro',S:'Magia',T:'Trappola',X:'Carta'};
 var GAMES = [
   {id:'ygo',name:'Yu-Gi-Oh! TCG',status:'attivo'},
-  {id:'pkm',name:'Pokémon GCC',status:'predisposto'},
+  {id:'pkm',name:'Pokémon GCC',status:'attivo'},
   {id:'opc',name:'One Piece Card Game',status:'predisposto'},
   {id:'mtg',name:'Magic: The Gathering',status:'predisposto'}
 ];
@@ -598,60 +629,73 @@ var ZONES = {'Mondovì':'CN','Cuneo':'CN','Fossano':'CN','Alba':'CN','Saluzzo':'
 var PREFS = {mano:'Scambio a mano',spedizione:'Spedizione',entrambi:'A mano o spedizione'};
 var AV_COLORS = ['#C0FA62','#c9b8ff','#8ec5ff','#ffb38a','#ff9ec7','#7be0c3','#ffd166','#e0e0da'];
 
-/* ---------- Catalogo illustrativo (selezione demo: 12 carte per espansione) ----------
-   verified:false => nomi reali, ma codici, numerazione e rarità vanno verificati sulla
-   fonte ufficiale prima dell’uso in produzione. Nessuna immagine ufficiale: le
-   illustrazioni sono generate. */
+/* ---------- Carte di esempio incluse nella pagina (48, dati reali) ----------
+   Codici, nomi e rarità presi da YGOPRODeck e TCGdex. Il catalogo completo si carica a parte
+   (vedi 035-catalog). Nessuna immagine ufficiale: le illustrazioni sono generate. */
 var SETS = [
   {id:'LOB',game:'ygo',name:'Legend of Blue Eyes White Dragon',year:2002,hue:205},
   {id:'MRD',game:'ygo',name:'Metal Raiders',year:2002,hue:18},
-  {id:'SDK',game:'ygo',name:'Starter Deck: Kaiba',year:2002,hue:262}
+  {id:'SDK',game:'ygo',name:'Starter Deck: Kaiba',year:2002,hue:262},
+  {id:'BS',game:'pkm',name:'Base Set',name_it:'Set Base',year:1999,hue:48},
+  {id:'MEW',game:'pkm',name:'151',year:2023,hue:330}
 ];
-var CARD_ROWS = [
-  ['LOB-001','Blue-Eyes White Dragon','M','UR'],
-  ['LOB-002','Mystical Elf','M','SR'],
-  ['LOB-005','Dark Magician','M','UR'],
-  ['LOB-006','Gaia The Fierce Knight','M','UR'],
-  ['LOB-007','Celtic Guardian','M','SR'],
-  ['LOB-053','Raigeki','S','SR'],
-  ['LOB-070','Red-Eyes B. Dragon','M','UR'],
-  ['LOB-119','Left Leg of the Forbidden One','M','UR'],
-  ['LOB-120','Right Leg of the Forbidden One','M','UR'],
-  ['LOB-121','Left Arm of the Forbidden One','M','UR'],
-  ['LOB-122','Right Arm of the Forbidden One','M','UR'],
-  ['LOB-124','Exodia the Forbidden One','M','UR'],
-  ['MRD-003','Summoned Skull','M','UR'],
-  ['MRD-018','Black Skull Dragon','M','UR'],
-  ['MRD-060','Change of Heart','S','UR'],
-  ['MRD-065','Time Wizard','M','UR'],
-  ['MRD-071','Kuriboh','M','SR'],
-  ['MRD-121','Kazejin','M','UR'],
-  ['MRD-122','Suijin','M','UR'],
-  ['MRD-123','Sanga of the Thunder','M','UR'],
-  ['MRD-124','Gate Guardian','M','ScR'],
-  ['MRD-129','Thousand Dragon','M','SR'],
-  ['MRD-138','Mirror Force','T','UR'],
-  ['MRD-139',"Harpie's Feather Duster",'S','SR'],
-  ['SDK-001','Blue-Eyes White Dragon','M','UR'],
-  ['SDK-002','Hitotsu-Me Giant','M','C'],
-  ['SDK-004','Battle Ox','M','C'],
-  ['SDK-005','Ryu-Kishin Powered','M','C'],
-  ['SDK-007','La Jinn the Mystical Genie of the Lamp','M','C'],
-  ['SDK-009','Vorse Raider','M','R'],
-  ['SDK-018','Lord of D.','M','SR'],
-  ['SDK-028','The Flute of Summoning Dragon','S','SR'],
-  ['SDK-034','Fissure','S','C'],
-  ['SDK-035','Trap Hole','T','C'],
-  ['SDK-036','Swords of Revealing Light','S','R'],
-  ['SDK-039','Dragon Capture Jar','T','C']
+var CARD_ROWS = [ /* [codice, nome, tipo (M mostro, S magia, T trappola, X altro), rarità, nome italiano] */
+  ["LOB-001", "Blue-Eyes White Dragon", "M", "UR", "Drago Bianco Occhi Blu"],
+  ["LOB-062", "Mystical Elf", "M", "SR", "Elfo Mistico"],
+  ["LOB-005", "Dark Magician", "M", "UR"],
+  ["LOB-006", "Gaia The Fierce Knight", "M", "UR", "Gaia il Cavaliere"],
+  ["LOB-007", "Celtic Guardian", "M", "SR", "Guardiano Celtico"],
+  ["LOB-053", "Raigeki", "S", "SR"],
+  ["LOB-070", "Red-Eyes Black Dragon", "M", "UR"],
+  ["LOB-121", "Left Leg of the Forbidden One", "M", "UR", "Gamba Sx del Proibito"],
+  ["LOB-120", "Right Leg of the Forbidden One", "M", "UR", "Gamba Dx del Proibito"],
+  ["LOB-123", "Left Arm of the Forbidden One", "M", "UR", "Braccio Sx del Proibito"],
+  ["LOB-122", "Right Arm of the Forbidden One", "M", "UR", "Braccio Dx del Proibito"],
+  ["LOB-124", "Exodia the Forbidden One", "M", "UR", "Exodia il Proibito"],
+  ["MRD-003", "Summoned Skull", "M", "UR", "Teschio Evocato"],
+  ["MRD-018", "Black Skull Dragon", "M", "UR", "Drago Teschio Nero"],
+  ["MRD-060", "Change of Heart", "S", "UR", "Cambiare Idea"],
+  ["MRD-065", "Time Wizard", "M", "UR", "Stregone del Tempo"],
+  ["MRD-071", "Kuriboh", "M", "SR"],
+  ["MRD-026", "Kazejin", "M", "SR"],
+  ["MRD-027", "Suijin", "M", "SR"],
+  ["MRD-025", "Sanga of the Thunder", "M", "SR", "Sanga del Tuono"],
+  ["MRD-000", "Gate Guardian", "M", "ScR", "Guardiano del Cancello"],
+  ["MRD-143", "Thousand Dragon", "M", "ScR", "Drago Millenario"],
+  ["MRD-138", "Mirror Force", "T", "UR", "Forza Riflessa"],
+  ["MRD-142", "Heavy Storm", "S", "SR", "Tempesta Potente"],
+  ["SDK-001", "Blue-Eyes White Dragon", "M", "UR", "Drago Bianco Occhi Blu"],
+  ["SDK-002", "Hitotsu-Me Giant", "M", "C", "Gigante Hitotsu-Me"],
+  ["SDK-005", "Battle Ox", "M", "C", "Ascia da Guerra"],
+  ["SDK-024", "Ryu-Kishin Powered", "M", "C", "Ryu-Kishin Potenziato"],
+  ["SDK-026", "La Jinn the Mystical Genie of the Lamp", "M", "C", "Genio della Lampada"],
+  ["SDK-036", "Monster Reborn", "S", "C", "Mostro Resuscitato"],
+  ["SDK-041", "Lord of D.", "M", "SR", "Signore di D."],
+  ["SDK-042", "The Flute of Summoning Dragon", "S", "SR", "Flauto Evoca-Draghi"],
+  ["SDK-032", "Fissure", "S", "C", "Spaccatura"],
+  ["SDK-033", "Trap Hole", "T", "C", "Buco Trappola"],
+  ["SDK-022", "Dark Hole", "S", "C", "Buco Nero"],
+  ["SDK-038", "Reinforcements", "T", "C", "Rinforzi"],
+  ["BS-002", "Blastoise", "X", ""],
+  ["BS-004", "Charizard", "X", ""],
+  ["BS-010", "Mewtwo", "X", ""],
+  ["BS-015", "Venusaur", "X", ""],
+  ["BS-058", "Pikachu", "X", ""],
+  ["BS-063", "Squirtle", "X", ""],
+  ["MEW-006", "Charizard ex", "X", "", "Charizard-ex"],
+  ["MEW-025", "Pikachu", "X", ""],
+  ["MEW-133", "Eevee", "X", ""],
+  ["MEW-143", "Snorlax", "X", ""],
+  ["MEW-150", "Mewtwo", "X", ""],
+  ["MEW-151", "Mew ex", "X", "", "Mew-ex"]
 ];
 var CARDS = [], CARD = {};
 CARD_ROWS.forEach(function(r){
-  var c = {id:r[0],set:r[0].slice(0,3),num:r[0].slice(4),name:r[1],type:r[2],rar:r[3],game:'ygo',verified:false};
+  var k = r[0].lastIndexOf('-'), set = r[0].slice(0,k);
+  var c = {id:r[0],set:set,num:r[0].slice(k+1),name:r[1],name_it:r[4]||null,type:r[2],rar:r[3],game:SETS.filter(function(s){return s.id===set})[0].game,verified:true};
   CARDS.push(c); CARD[c.id] = c;
 });
 /* Ristampe: stessa carta (stesso nome) in espansioni diverse */
-CARDS.forEach(function(c){ c.prints = CARDS.filter(function(o){return o.name===c.name && o.id!==c.id}).map(function(o){return o.id}); });
 var SET = {}; SETS.forEach(function(s){ s.cards = CARDS.filter(function(c){return c.set===s.id}).map(function(c){return c.id}); SET[s.id]=s; });
 
 /* ---------- Dati di prova (fittizi) ---------- */
@@ -663,33 +707,35 @@ function seed(){
   var users = {
     mala:{id:'mala',nick:'MALA',color:'#C0FA62',bio:'Colleziono la LOB dal 2003. Scambio a mano a Mondovì il sabato pomeriggio.',zone:'Mondovì',showZone:true,games:['ygo','pkm'],pref:'mano',showInv:true,dmAll:true,
       priv:{first:'Mario',last:'Lanza',email:'mala@example.com'},
-      inv:inv([['LOB-001',1,'EN','UNL','LP'],['LOB-002',1,'EN','UNL','EX'],['LOB-006',1,'EN','1E','G-BGS-8.5',null],['LOB-006',1,'IT','UNL','EX'],['LOB-053',2,'EN','UNL','GD'],['LOB-120',1],['LOB-121',1],['LOB-122',1,'EN','UNL','EX'],
-        ['MRD-018',1],['MRD-071',2,'EN','UNL','NM'],['MRD-121',1],['MRD-122',1],['MRD-123',1,'IT','UNL','EX'],['MRD-124',1,'EN','1E','EX'],['MRD-139',1],
-        ['SDK-001',1,'EN','UNL','PL'],['SDK-002',3,'EN','UNL','EX'],['SDK-004',2,'EN','UNL','NM'],['SDK-005',1],['SDK-007',1],['SDK-018',1],['SDK-028',1],['SDK-034',1],['SDK-035',2,'IT','UNL','NM'],['SDK-036',1]]),
+      inv:inv([['LOB-001',1,'EN','UNL','LP'],['LOB-062',1,'EN','UNL','EX'],['LOB-006',1,'EN','1E','G-BGS-8.5',null],['LOB-006',1,'IT','UNL','EX'],['LOB-053',2,'EN','UNL','GD'],['LOB-120',1],['LOB-123',1],['LOB-122',1,'EN','UNL','EX'],
+        ['MRD-018',1],['MRD-071',2,'EN','UNL','NM'],['MRD-026',1],['MRD-027',1],['MRD-025',1,'IT','UNL','EX'],['MRD-000',1,'EN','1E','EX'],['MRD-142',1],
+        ['SDK-001',1,'EN','UNL','PL'],['SDK-002',3,'EN','UNL','EX'],['SDK-005',2,'EN','UNL','NM'],['SDK-024',1],['SDK-026',1],['SDK-041',1],['SDK-042',1],['SDK-032',1],['SDK-033',2,'IT','UNL','NM'],['SDK-022',1],
+        ['BS-058',2,'IT','UNL','EX'],['BS-063',2,'EN','UNL','GD'],['MEW-025',1,'EN','UNL','NM'],['MEW-143',1,'EN','UNL','NM']]),
       cfg:{'LOB-053':{offer:0}},
-      wish:['LOB-005','LOB-007','LOB-070','LOB-119','LOB-124','MRD-003','MRD-060','MRD-065','MRD-129','MRD-138','SDK-009','SDK-039'],
-      favs:['LOB-001','MRD-124'],blocked:[],muted:[]},
+      wish:['LOB-005','LOB-007','LOB-070','LOB-121','LOB-124','MRD-003','MRD-060','MRD-065','MRD-143','MRD-138','SDK-036','SDK-038','BS-004','MEW-006','MEW-151'],
+      favs:['LOB-001','MRD-000'],blocked:[],muted:[]},
     luna:{id:'luna',nick:'Luna',color:'#c9b8ff',bio:'Deck Spellcaster e collezione LOB. Preferisco incontrarci in negozio o in piazza.',zone:'Mondovì',showZone:true,games:['ygo'],pref:'mano',showInv:true,dmAll:true,
       priv:{first:'Lucia',last:'Navarra',email:'luna@example.com'},
       inv:inv([['LOB-001',1,'EN','1E','G-PSA-9',240],['LOB-005',1,'EN','UNL','NM'],['LOB-005',1,'EN','UNL','EX'],['LOB-007',2,'EN','UNL','EX'],['LOB-070',3,'EN','UNL','NM'],['MRD-065',2,'EN','UNL','NM'],
-        ['LOB-001',1,'EN','UNL','GD'],['LOB-002',1],['MRD-003',1],['MRD-018',1],['SDK-002',1],['SDK-028',1],['SDK-036',1],['MRD-065',0]].filter(function(r){return r[1]>0})),
+        ['LOB-001',1,'EN','UNL','GD'],['LOB-062',1],['MRD-003',1],['MRD-018',1],['SDK-002',1],['SDK-042',1],['SDK-022',1],['MRD-065',0]].filter(function(r){return r[1]>0})),
       cfg:{'LOB-001':{keep:'GD'}},wish:['MRD-071','LOB-006','LOB-124'],favs:['LOB-005'],blocked:[],muted:[]},
     dario:{id:'dario',nick:'Dario_Duel',color:'#8ec5ff',bio:'Gioco dal 2002, torneo locale a Cuneo ogni venerdì. Spedisco anche, sempre tracciato.',zone:'Cuneo',showZone:true,games:['ygo','mtg'],pref:'entrambi',showInv:true,dmAll:true,
       priv:{first:'Dario',last:'Bertone',email:'dario@example.com'},
-      inv:inv([['MRD-003',2,'EN','UNL','NM'],['MRD-138',3,'EN','UNL','EX'],['LOB-006',1],['LOB-053',1],['MRD-071',1],['MRD-121',1],['MRD-129',1],['SDK-001',1],['SDK-018',1],['SDK-009',1]]),
-      cfg:{},wish:['SDK-004','SDK-035','MRD-124'],favs:[],blocked:[],muted:[]},
+      inv:inv([['MRD-003',2,'EN','UNL','NM'],['MRD-138',3,'EN','UNL','EX'],['LOB-006',1],['LOB-053',1],['MRD-071',1],['MRD-026',1],['MRD-143',1],['SDK-001',1],['SDK-041',1],['SDK-036',1]]),
+      cfg:{},wish:['SDK-005','SDK-033','MRD-000'],favs:[],blocked:[],muted:[]},
     giulia:{id:'giulia',nick:'Giulia.K',color:'#ff9ec7',bio:'Completo set vintage in inglese. Spedizioni rapide, imballo rigido.',zone:'Fossano',showZone:true,games:['ygo','opc'],pref:'spedizione',showInv:true,dmAll:true,
       priv:{first:'Giulia',last:'Ferrero',email:'giulia@example.com'},
-      inv:inv([['LOB-119',2,'EN','UNL','NM'],['LOB-120',1],['LOB-121',1],['LOB-005',1,'IT','UNL','GD'],['MRD-139',1],['SDK-007',1],['SDK-039',1]]),
-      cfg:{},wish:['SDK-002','SDK-018'],favs:[],blocked:[],muted:[]},
+      inv:inv([['LOB-121',2,'EN','UNL','NM'],['LOB-120',1],['LOB-123',1],['LOB-005',1,'IT','UNL','GD'],['MRD-142',1],['SDK-026',1],['SDK-038',1]]),
+      cfg:{},wish:['SDK-002','SDK-041'],favs:[],blocked:[],muted:[]},
     teo:{id:'teo',nick:'TeoTCG',color:'#ffb38a',bio:'Caccia ai Blue-Eyes di ogni stampa. Alba e dintorni.',zone:'Alba',showZone:true,games:['ygo'],pref:'mano',showInv:true,dmAll:true,
       priv:{first:'Matteo',last:'Gallo',email:'teo@example.com'},
-      inv:inv([['MRD-129',2,'EN','UNL','EX'],['LOB-070',1],['LOB-124',1,'EN','UNL','GD'],['MRD-124',1],['SDK-035',1],['MRD-065',1]]),
+      inv:inv([['MRD-143',2,'EN','UNL','EX'],['LOB-070',1],['LOB-124',1,'EN','UNL','GD'],['MRD-000',1],['SDK-033',1],['MRD-065',1]]),
       cfg:{},wish:['LOB-001','SDK-001'],favs:[],blocked:[],muted:[]},
     sara:{id:'sara',nick:'SaraDM',color:'#7be0c3',bio:'Magie e trappole classiche. Spedisco in tutta Italia.',zone:'Saluzzo',showZone:true,games:['ygo','pkm'],pref:'spedizione',showInv:true,dmAll:true,
       priv:{first:'Sara',last:'Molinari',email:'sara@example.com'},
-      inv:inv([['MRD-060',2,'EN','UNL','NM'],['LOB-007',1],['MRD-065',1],['MRD-123',1],['SDK-004',1],['LOB-070',1]]),
-      cfg:{},wish:['LOB-053','LOB-002'],favs:[],blocked:[],muted:[]}
+      inv:inv([['MRD-060',2,'EN','UNL','NM'],['LOB-007',1],['MRD-065',1],['MRD-025',1],['SDK-005',1],['LOB-070',1],
+        ['BS-004',1,'EN','UNL','GD',180],['BS-004',1,'EN','UNL','LP',140],['MEW-006',2,'EN','UNL','NM'],['BS-002',1,'IT','UNL','EX'],['MEW-133',2,'EN','UNL','NM']]),
+      cfg:{},wish:['LOB-053','LOB-062','BS-058','BS-063'],favs:[],blocked:[],muted:[]}
   };
   var st = {v:1,me:'mala',created:now,users:users,convs:[],props:[],res:[],reviews:[],listings:[],reports:[],notifs:[],prices:[],
     settings:{flaky:false,mod:false},seq:1000, access:demoAccess(), accessLog:[], pricesV:1};
@@ -729,7 +775,7 @@ function seed(){
   var base = t(24,17,10);
   talk.forEach(function(x,i){ var ts = base + i*DAY*0.22 + (i%3)*600000; if(i===16){ ts = t(17,9,12); } msg(cd,x[0],ts,x[1]); });
   var pd = prop(cd,{author:'mala',to:'dario',ts:t(17,9,0),status:'conclusa',method:'mano',place:'Cuneo, negozio di corso Nizza',note:'Venerdì al torneo.',
-    lines:[L('mala','dario','MRD-071',1),L('dario','mala','MRD-121',1)],conf:{mala:t(16,18,30),dario:t(16,18,32)},
+    lines:[L('mala','dario','MRD-071',1),L('dario','mala','MRD-026',1)],conf:{mala:t(16,18,30),dario:t(16,18,32)},
     hist:[{ts:t(17,9,40),by:'dario',act:'accettata',ver:1},{ts:t(16,18,30),by:'mala',act:'consegna confermata'},{ts:t(16,18,32),by:'dario',act:'consegna confermata'},{ts:t(16,18,32),by:null,act:'conclusa'}]});
   cd.msgs.sort(function(a,b){return a.ts-b.ts});
   sys(cd,t(16,18,32),'Scambio concluso. Gli album di MALA e Dario_Duel sono stati aggiornati.');
@@ -743,7 +789,7 @@ function seed(){
   msg(cg,'giulia',t(1,19,2),'Ciao MALA! Ho visto che hai tre Hitotsu-Me Giant 🙂');
   msg(cg,'giulia',t(1,19,3),'Ti propongo la mia Left Leg of the Forbidden One in inglese, near mint. Spedizione tracciata, la pago io.');
   prop(cg,{author:'giulia',to:'mala',ts:t(1,19,4),status:'inviata',method:'spedizione',place:'Spedizione tracciata',note:'Imballo rigido con toploader.',
-    lines:[L('giulia','mala','LOB-119',1),L('mala','giulia','SDK-002',1)]});
+    lines:[L('giulia','mala','LOB-121',1),L('mala','giulia','SDK-002',1)]});
   cg.read.giulia = now; cg.read.mala = t(1,18);
 
   /* MALA ↔ Sara: proposta scaduta (verrà segnata come scaduta all’apertura) */
@@ -769,12 +815,12 @@ function seed(){
   st.reviews.push({pid:p2.id,by:'luna',to:'teo',stars:5,text:'Gentilissimo, consigliato.',ts:t(38)});
   st.reviews.push({pid:p2.id,by:'teo',to:'luna',stars:4,text:'Tutto ok, un po’ di ritardo all’appuntamento.',ts:t(38)});
   var gs = conv('giulia','sara');
-  var p3 = prop(gs,{author:'sara',to:'giulia',ts:t(60),status:'conclusa',method:'spedizione',place:'Spedizione tracciata',lines:[L('sara','giulia','SDK-039',1),L('giulia','sara','LOB-007',1)],conf:{sara:t(55),giulia:t(55)},hist:[{ts:t(59),by:'giulia',act:'accettata',ver:1},{ts:t(55),by:null,act:'conclusa'}]});
+  var p3 = prop(gs,{author:'sara',to:'giulia',ts:t(60),status:'conclusa',method:'spedizione',place:'Spedizione tracciata',lines:[L('sara','giulia','SDK-038',1),L('giulia','sara','LOB-007',1)],conf:{sara:t(55),giulia:t(55)},hist:[{ts:t(59),by:'giulia',act:'accettata',ver:1},{ts:t(55),by:null,act:'conclusa'}]});
   gs.read.giulia = now; gs.read.sara = now;
   st.reviews.push({pid:p3.id,by:'giulia',to:'sara',stars:5,text:'Imballo impeccabile.',ts:t(55)});
   st.reviews.push({pid:p3.id,by:'sara',to:'giulia',stars:4,text:'Spedizione arrivata in tre giorni.',ts:t(55)});
   var dt = conv('dario','teo');
-  var p4 = prop(dt,{author:'dario',to:'teo',ts:t(30),status:'conclusa',method:'mano',place:'Cuneo',lines:[L('dario','teo','MRD-124',1),L('teo','dario','MRD-129',1)],conf:{dario:t(28),teo:t(28)},hist:[{ts:t(29),by:'teo',act:'accettata',ver:1},{ts:t(28),by:null,act:'conclusa'}]});
+  var p4 = prop(dt,{author:'dario',to:'teo',ts:t(30),status:'conclusa',method:'mano',place:'Cuneo',lines:[L('dario','teo','MRD-000',1),L('teo','dario','MRD-143',1)],conf:{dario:t(28),teo:t(28)},hist:[{ts:t(29),by:'teo',act:'accettata',ver:1},{ts:t(28),by:null,act:'conclusa'}]});
   dt.read.dario = now; dt.read.teo = now;
   st.reviews.push({pid:p4.id,by:'teo',to:'dario',stars:5,text:'Super affidabile.',ts:t(28)});
   st.reviews.push({pid:p4.id,by:'dario',to:'teo',stars:5,text:'Perfetto.',ts:t(28)});
@@ -795,7 +841,7 @@ function seed(){
   /* Notifiche iniziali */
   st.notifs = [
     {id:'n1',uid:'mala',type:'proposta',text:'Giulia.K ti ha inviato una proposta di scambio.',link:'#/chat/'+cg.id,ts:t(1,19,4),read:false},
-    {id:'n2',uid:'mala',type:'match',text:'Nuovo abbinamento: Luna a Mondovì ha carte della tua wishlist.',link:'#/match/luna',ts:t(0.2),read:false},
+    {id:'n2',uid:'mala',type:'match',text:'Nuovo abbinamento: Luna a Mondovì ha carte che cerchi.',link:'#/match/luna',ts:t(0.2),read:false},
     {id:'n3',uid:'mala',type:'recensione',text:'Dario_Duel ti ha lasciato una recensione.',link:'#/me',ts:t(16,21),read:true}
   ];
   return st;
@@ -950,7 +996,7 @@ function demoPrice(c, cond){
   /* costanti locali: la funzione serve già mentre si crea la demo iniziale */
   var COND_F = {MT:1.1,NM:1,EX:0.85,GD:0.7,LP:0.6,PL:0.45,PO:0.3}, RAR_BASE = {C:0.15,R:0.4,SR:1.2,UR:3.5,ScR:9};
   var k = CARD[c]; if(!k || hash(c+cond)%5===0) return null;
-  var v = RAR_BASE[k.rar]*(0.6 + (hash(c)%120)/100)*(COND_F[cond]||1)*(isG(cond)?12:1);
+  var v = (RAR_BASE[k.rar]||(k.game==='pkm'?2:1.5))*(0.6 + (hash(c)%120)/100)*(COND_F[cond]||1)*(isG(cond)?12:1);
   return v < 1 ? Math.round(v*20)/20 || 0.1 : Math.round(v*2)/2;
 }
 function priceOf(u, c, cond){
@@ -982,7 +1028,10 @@ function balanceHTML(lines, u, compact){
 }
 /* Vendite concluse su eBay: la ricerca la fa l’utente, MISSIN IT. prepara solo il link. */
 function ebayURL(dom, c, lang, cond){
-  var k = CARD[c], g = gParse(cond), q = k.name+' '+k.set+'-'+(lang||'EN')+k.num+(g && g.co!=='ALTRA' ? ' '+(GSEARCH[g.co]||g.co)+' '+g.g : '');
+  var k = CARD[c], g = gParse(cond), gr = g && g.co!=='ALTRA' ? ' '+(GSEARCH[g.co]||g.co)+' '+g.g : '';
+  /* Pokémon: nome, espansione e numero come negli annunci (es. "Pikachu Base Set 58"); Yu-Gi-Oh!: codice con la lingua (LOB-IT005). */
+  var q = k.game==='pkm' ? k.name+' '+SET[k.set].name+' '+(/^\d+$/.test(k.num) ? String(+k.num) : k.num)+(lang==='IT'?' ITA':lang==='JP'?' Japanese':'')+gr
+                         : k.name+' '+k.set+'-'+(lang||'EN')+k.num.replace(/~.*$/,'')+gr;
   return 'https://www.ebay.'+dom+'/sch/i.html?_nkw='+encodeURIComponent(q)+'&LH_Sold=1&LH_Complete=1';
 }
 function dupes(u, c){ return Math.max(0, owned(u,c)-1); }
@@ -990,7 +1039,7 @@ function wants(u, c){ var x=U(u); return !!x && x.wish.indexOf(c)>=0; }
 function isFav(u, c){ var x=U(u); return !!x && x.favs.indexOf(c)>=0; }
 function isBlocked(a, b){ var A=U(a), B=U(b); return !!(A && B && (A.blocked.indexOf(b)>=0 || B.blocked.indexOf(a)>=0)); }
 function setProgress(u, setId){
-  var ids = setId==='ALL' ? CARDS.map(function(c){return c.id}) : SET[setId].cards;
+  var ids = setId==='ALL' ? myIds(u, curGame()) : SET[setId].cards;
   var have = ids.filter(function(c){return owned(u,c)>0}).length;
   return {have:have,total:ids.length,missing:ids.length-have,
     dup: sum(ids.map(function(c){return dupes(u,c)})), av: sum(ids.map(function(c){return avail(u,c)})),
@@ -1350,11 +1399,20 @@ function parseCSVText(text){
   if(cell!=='' || row.length){ row.push(cell); rows.push(row); }
   return rows.filter(function(r){ return r.some(function(c){return String(c).trim()!==''}); });
 }
+/* Codice stampato → carta: "LOB-EN005", "lob 005", "SVI-025", "SVI EN 025". Restituisce solo carte che esistono. */
 function normCode(s){
-  var m = String(s||'').toUpperCase().replace(/\s+/g,'').match(/^([A-Z0-9]{2,4})-?(?:[A-Z]{1,2})?(\d{1,3})$/);
-  if(!m) return '';
-  var id = m[1]+'-'+('000'+m[2]).slice(-3);
-  return CARD[id] ? id : '';
+  var t = String(s||'').toUpperCase().replace(/[\s_–—]+/g,'-').replace(/^-+|-+$/g,'');
+  if(!/\d/.test(t) || t.length > 16) return '';
+  var tries = [], m = t.match(/^([A-Z0-9.]{2,6})-(?:(?:EN|IT|E)-?)?([A-Z]{0,4}\d{1,3}[A-Z]?)$/);
+  if(m) tries.push([m[1], m[2]]);
+  var flat = t.replace(/-/g,'');
+  for(var k=2; k<=6 && k<flat.length; k++) tries.push([flat.slice(0,k), flat.slice(k).replace(/^(EN|IT)(?=[A-Z]{0,2}\d)/,'')]);
+  for(var i=0;i<tries.length;i++){
+    var set = tries[i][0], n = tries[i][1]; if(!SET[set] || !n) continue;
+    var cands = /^\d+$/.test(n) ? [('000'+n).slice(-3), String(+n)] : [n];
+    for(var j=0;j<cands.length;j++) if(CARD[set+'-'+cands[j]]) return set+'-'+cands[j];
+  }
+  return '';
 }
 function yes(v){ return /^(si|sì|s|yes|y|true|1|x)$/i.test(String(v||'').trim()); }
 function mapEd(v){ v=String(v||'').trim().toUpperCase(); if(!v) return 'UNL'; if(/^(1E|1A|1ª|1ST|FIRST|1)/.test(v)||v.indexOf('PRIMA')>=0) return '1E'; if(v.indexOf('LIM')===0||v==='LTD') return 'LTD'; if(v.indexOf('UNL')===0||v==='U') return 'UNL'; return null; }
@@ -1452,6 +1510,164 @@ function readImage(file, maxSide){
     img.src = url;
   });
 }
+/* =========================================================================
+   CATALOGO COMPLETO · Yu-Gi-Oh! (fonte YGOPRODeck) e Pokémon (fonte TCGdex)
+   La pagina contiene solo 48 carte di esempio, così funziona anche senza rete.
+   Il catalogo completo è in due file accanto alla pagina (catalogo-ygo.json e
+   catalogo-pkm.json) e si carica da solo quando la demo è aperta da internet.
+   Varianti di rarità con lo stesso codice: LOB-001 è la prima, LOB-001~QCSR le altre.
+   ========================================================================= */
+var CATALOG = {ygo:{st:'idle'}, pkm:{st:'idle'}};
+function gameName(g){ var G = GAMES.filter(function(x){return x.id===g})[0]; return G ? G.name : g; }
+function gameShort(g){ return g==='pkm' ? 'Pokémon' : g==='ygo' ? 'Yu-Gi-Oh!' : gameName(g); }
+function curGame(){ return S.game==='pkm' ? 'pkm' : 'ygo'; }
+function rarName(r){ return r ? (RAR[r] || r) : ''; }
+function catalogOnline(){ return /^https?:/.test(location.protocol); }
+function loadGame(g){
+  var C = CATALOG[g]; if(!C) return Promise.resolve();
+  if(C.st==='done') return Promise.resolve();
+  if(C.p) return C.p;
+  if(!catalogOnline()){ C.st = 'error'; C.err = 'file aperto dal computer'; return Promise.reject(new Error(C.err)); }
+  C.st = 'loading';
+  C.p = fetch('catalogo-'+g+'.json').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(d){ mergeCatalog(g, d); C.st = 'done'; C.built = d.built; C.source = d.source; C.p = null; })
+    .catch(function(e){ C.st = 'error'; C.err = e.message; C.p = null; throw e; });
+  return C.p;
+}
+function loadAllGames(){ return Promise.all(['ygo','pkm'].map(function(g){ return loadGame(g).catch(function(){}); })); }
+function mergeCatalog(g, d){
+  Object.keys(d.rarities||{}).forEach(function(k){ if(!RAR[k]) RAR[k] = d.rarities[k]; });
+  d.sets.forEach(function(st){
+    var code = st[0], s = SET[code];
+    if(!s){ s = {id:code, game:g, hue:hash(code)%360}; SETS.push(s); SET[code] = s; }
+    s.game = g; s.name = st[1]; s.year = st[2]; if(st[5]) s.name_it = st[5]; s.full = true;
+    var seen = {}, ids = [];
+    st[3].forEach(function(r){
+      var base = code+'-'+r[0], id = seen[base] ? base+'~'+(r[4]||'v') : base; seen[base] = 1;
+      var c = CARD[id];
+      if(!c){ c = {id:id, set:code, num:r[0], game:g, verified:true}; CARDS.push(c); CARD[id] = c; }
+      c.game = g; c.stub = false; c.name = r[1]; c.name_it = r[2] || null; c.type = r[3]; c.rar = r[4]; c._k = null;
+      ids.push(id);
+    });
+    s.cards = ids;
+  });
+  SETS.sort(function(a,b){ return a.game!==b.game ? (a.game==='ygo'?-1:1) : ((b.year||0)-(a.year||0) || (a.id<b.id?-1:1)); });
+}
+/* Carte salvate nella demo ma non ancora nel catalogo caricato (es. pagina aperta senza rete): segnaposto, mai un errore. */
+function stubUnknown(){
+  var ids = {};
+  Object.keys(S.users).forEach(function(k){ var x = S.users[k]; x.inv.forEach(function(i){ ids[i.card]=1; }); x.wish.forEach(function(c){ ids[c]=1; }); x.favs.forEach(function(c){ ids[c]=1; }); });
+  S.props.forEach(function(p){ p.lines.forEach(function(l){ ids[l.card]=1; }); });
+  S.listings.forEach(function(l){ ids[l.card]=1; });
+  var miss = Object.keys(ids).filter(function(id){ return !CARD[id]; });
+  miss.forEach(function(id){
+    var k = id.replace(/~.*$/,'').lastIndexOf('-'), code = id.slice(0,k), num = id.slice(k+1).replace(/~.*$/,'');
+    if(!SET[code]){ var s = {id:code, game:'ygo', name:code, year:null, hue:hash(code)%360, cards:[]}; SETS.push(s); SET[code] = s; }
+    var c = {id:id, set:code, num:num, name:id, type:'X', rar:'', game:SET[code].game, verified:false, stub:true};
+    CARDS.push(c); CARD[id] = c; SET[code].cards.push(id);
+  });
+  return miss.length;
+}
+function unknownIds(){
+  var n = 0; Object.keys(S.users).forEach(function(k){ var x = S.users[k]; x.inv.concat(x.wish.map(function(c){return {card:c}})).forEach(function(i){ if(!CARD[i.card]) n++; }); });
+  return n;
+}
+/* Carte presenti in almeno un album, wishlist, proposta o annuncio: gli abbinamenti guardano solo queste. */
+function heldIds(){
+  var o = {};
+  Object.keys(S.users).forEach(function(k){ var x = S.users[k]; x.inv.forEach(function(i){ o[i.card]=1; }); x.wish.forEach(function(c){ o[c]=1; }); });
+  return Object.keys(o).filter(function(id){ return !!CARD[id]; });
+}
+/* Le carte di un utente (possedute o cercate) di un gioco. */
+function myIds(u, g){
+  var x = U(u), o = {};
+  x.inv.forEach(function(i){ if(i.qty>0) o[i.card]=1; }); x.wish.forEach(function(c){ o[c]=1; });
+  return Object.keys(o).filter(function(id){ return CARD[id] && (!g || CARD[id].game===g); }).sort(function(a,b){ return a<b?-1:1; });
+}
+function printsOf(c){
+  if(!c || c.game!=='ygo') return [];
+  return CARDS.filter(function(o){ return o.name===c.name && o.id!==c.id && o.game===c.game; }).map(function(o){ return o.id; });
+}
+function cardKey(c){ return c._k || (c._k = (c.name+' '+(c.name_it||'')+' '+c.id+' '+c.id.replace('-',' ')).toLowerCase()); }
+/* Ricerca per nome (inglese o italiano) o codice. Prima il codice esatto, poi i nomi che iniziano così, poi gli altri. */
+function searchCards(q, opt){
+  opt = opt || {}; q = String(q||'').trim(); var lim = opt.limit || 30;
+  if(q.length < 2) return [];
+  var out = [], seen = {}, code = normCode(q), ql = q.toLowerCase();
+  var push = function(c){ if(!seen[c.id]){ seen[c.id] = 1; out.push(c); } };
+  if(code){ push(CARD[code]); CARDS.forEach(function(c){ if(c.id.indexOf(code+'~')===0) push(c); }); }
+  var pre = [], mid = [];
+  for(var i=0; i<CARDS.length && pre.length<lim; i++){
+    var c = CARDS[i]; if(opt.game && c.game!==opt.game) continue; if(seen[c.id] || c.stub) continue;
+    var k = cardKey(c), p = k.indexOf(ql); if(p<0) continue;
+    if(c.name.toLowerCase().indexOf(ql)===0 || (c.name_it||'').toLowerCase().indexOf(ql)===0 || c.id.toLowerCase().indexOf(ql)===0) pre.push(c); else if(mid.length<lim) mid.push(c);
+  }
+  pre.concat(mid).forEach(push);
+  return out.slice(0, lim);
+}
+function catalogLoading(){ return CATALOG.ygo.st==='loading' || CATALOG.pkm.st==='loading'; }
+function catalogNote(){
+  if(CATALOG.ygo.st==='done' && CATALOG.pkm.st==='done') return '';
+  if(catalogLoading()) return '<p class="notice">Sto caricando il catalogo completo di Yu-Gi-Oh! e Pokémon…</p>';
+  return '<p class="notice">Catalogo completo non disponibile '+(catalogOnline()?'(nessuna connessione)':'quando il file è aperto dal computer')+': vedi le 48 carte di esempio. Apri la demo dal link online per avere tutte le espansioni.</p>';
+}
+
+/* ---------- Scelta della carta scrivendo nome o codice ---------- */
+function cardPicker(sel){
+  var c = sel && CARD[sel];
+  return '<div class="field cpk"><span>Carta</span><input type="hidden" name="card" value="'+esc(sel||'')+'">'+
+    '<div class="cpk-cur">'+(c ? cpkCur(c) : '')+'</div>'+
+    '<input class="inp" type="search" data-in="cpk-q" autocomplete="off" enterkeyhint="search" placeholder="'+(c?'Cambia carta: ':'')+'scrivi il nome o il codice, es. Pikachu o LOB-005" aria-label="Cerca la carta per nome o codice">'+
+    '<div class="cpk-res"></div></div>';
+}
+function cpkCur(c){
+  return '<div class="cpk-sel">'+cardHTML(c.id,'sm xs')+'<div class="grow"><b>'+esc(c.name)+'</b>'+(c.name_it?'<br><small>'+esc(c.name_it)+'</small>':'')+
+    '<br><small class="mono">'+esc(c.id)+'</small> <small>· '+esc(gameShort(c.game)+' · '+SET[c.set].name)+(c.rar?' · '+esc(rarName(c.rar)):'')+'</small></div></div>';
+}
+function cpkSearch(el){
+  var box = el.closest('.cpk'), res = box.querySelector('.cpk-res'), q = el.value.trim();
+  if(q.length < 2){ res.innerHTML = q ? '<p class="note">Scrivi almeno 2 lettere.</p>' : ''; return; }
+  var list = searchCards(q, {limit:20});
+  res.innerHTML = list.length ? list.map(function(c){
+      return '<button type="button" class="cpk-opt" data-a="cpk-pick" data-c="'+esc(c.id)+'">'+cardHTML(c.id,'sm xs')+'<span><b>'+esc(c.name)+'</b>'+(c.name_it?' · '+esc(c.name_it):'')+
+        '<br><small class="mono">'+esc(c.id)+'</small> <small>'+esc(gameShort(c.game)+' · '+SET[c.set].name)+(c.rar?' · '+esc(rarName(c.rar)):'')+'</small></span></button>';
+    }).join('') : '<p class="note">'+(catalogLoading() ? 'Sto caricando il catalogo completo, riprova tra un attimo…' : 'Nessuna carta trovata. Prova con il codice stampato sulla carta, per esempio LOB-005 o SVI-025.')+'</p>';
+}
+function cpkPick(el){
+  var box = el.closest('.cpk'), id = el.getAttribute('data-c'), c = CARD[id]; if(!c) return;
+  box.querySelector('[name=card]').value = id;
+  box.querySelector('.cpk-cur').innerHTML = cpkCur(c);
+  box.querySelector('.cpk-res').innerHTML = '';
+  var q = box.querySelector('[data-in=cpk-q]'); q.value = ''; q.placeholder = 'Cambia carta: scrivi il nome o il codice';
+  var f = box.closest('form'); if(f && typeof fillPriceHelp==='function') fillPriceHelp(f);
+}
+
+/* ---------- Scelta dell'espansione ---------- */
+function gameSwitch(){
+  var g = curGame();
+  return '<div class="seg gameseg" role="group" aria-label="Gioco">'+['ygo','pkm'].map(function(x){ return '<button type="button" data-a="game" data-g="'+x+'" aria-pressed="'+(g===x)+'">'+gameShort(x)+'</button>'; }).join('')+'</div>';
+}
+function setListHTML(q){
+  var g = curGame(), u = S.me, ql = String(q||'').toLowerCase().trim();
+  var list = SETS.filter(function(s){ return s.game===g && (!ql || (s.id+' '+s.name+' '+(s.name_it||'')+' '+(s.year||'')).toLowerCase().indexOf(ql)>=0); });
+  var mine = list.filter(function(s){ return s.cards.some(function(c){ return owned(u,c)>0 || wants(u,c); }); });
+  var rest = list.filter(function(s){ return mine.indexOf(s)<0; });
+  var row = function(s){ var p = setProgress(u, s.id);
+    return '<a class="sp-item" href="#/album/'+encodeURIComponent(s.id)+'"><span class="mono">'+esc(s.id)+'</span><span class="grow"><b>'+esc(s.name)+'</b>'+(s.name_it?' <small>('+esc(s.name_it)+')</small>':'')+
+      '<br><small>'+(s.year||'')+' · '+plural(s.cards.length,'carta','carte')+(p.have?' · <b>ne hai '+p.have+'</b>':'')+'</small></span></a>'; };
+  var h = '';
+  if(mine.length) h += '<p class="label" style="margin:6px 0">Dove hai già carte</p>'+mine.map(row).join('');
+  h += '<p class="label" style="margin:14px 0 6px">'+(ql ? 'Risultati' : 'Tutte le espansioni, dalla più recente')+' · '+rest.length+'</p>'+rest.slice(0, 120).map(row).join('');
+  if(rest.length > 120) h += '<p class="note" style="margin-top:8px">Ne mostro 120 su '+rest.length+': scrivi il nome o la sigla per trovarla subito.</p>';
+  if(!list.length) h = '<p class="note">Nessuna espansione trovata. Prova con la sigla stampata sulle carte, per esempio LOB o SVI.</p>';
+  return h;
+}
+function setPickerSheet(){
+  openSheet('Scegli l’espansione',
+    gameSwitch()+'<input class="inp" id="sp-q" type="search" data-in="sp-q" autocomplete="off" placeholder="Cerca per nome o sigla, es. Metal Raiders o SVI" aria-label="Cerca l’espansione" style="margin:12px 0">'+
+    catalogNote()+'<div id="sp-list" class="sp-list">'+setListHTML('')+'</div>',
+    {foot:'<button class="btn" type="button" data-a="sheet-close">Chiudi</button>'});
+}
 
 /* =========================================================================
    Icone (SVG originali, tratto)
@@ -1531,7 +1747,7 @@ function cardHTML(id, size){
   var cls = 'cd r-'+c.rar+(size?' '+size:'');
   return '<div class="'+cls+'" style="--h:'+typeHue(c)+'" role="img" aria-label="'+esc(c.name+' · '+c.id)+'">'+
     '<div class="cd-in"><div class="cd-name">'+esc(c.name)+'</div><div class="cd-art">'+cardMotif(c)+'</div>'+
-    '<span class="cd-type">'+esc(TYPES[c.type].toUpperCase())+'</span>'+
+    '<span class="cd-type">'+esc((c.game==='pkm'?'Pokémon':(TYPES[c.type]||'Carta')).toUpperCase())+'</span>'+
     '<div class="cd-foot"><span>'+esc(c.id)+'</span><span class="rar">'+esc(c.rar)+'</span></div></div></div>';
 }
 function ghostHTML(id, want){
@@ -1742,21 +1958,31 @@ function commit(msg, kind, action){ save(); render(); if(msg) toast(msg, kind||'
    ========================================================================= */
 VIEWS.home = function(){
   var u = S.me, x = me(), M = matchesFor(u), list = M.list, best = list[0];
-  var h = '<div class="hello"><div><p class="label">Yu-Gi-Oh! TCG · Raccolta di '+esc(x.nick)+'</p><h1 style="margin-top:8px">Ciao '+esc(x.nick)+'</h1></div></div>';
+  var h = '<div class="hello"><div><p class="label">Raccolta di '+esc(x.nick)+'</p><h1 style="margin-top:8px">Ciao '+esc(x.nick)+'</h1></div></div>';
+  /* Per chi è nuovo: tre passi in parole semplici (si chiude con “Ho capito”). */
+  if(!S.hideIntro) h += '<section class="intro" aria-label="Come funziona"><div class="row between"><h2>Come funziona</h2><button type="button" class="link linkbtn" data-a="intro-hide">Ho capito</button></div>'+
+    '<ol class="steps"><li><b>Aggiungi le carte che hai</b><span>Fotografale con lo scanner oppure scrivi il nome.</span></li>'+
+    '<li><b>Segna quelle che cerchi</b><span>Tocca “Cerco una carta” o il pulsante “La cerco” sulla carta.</span></li>'+
+    '<li><b>Scambia</b><span>Quando qualcuno ha quello che cerchi e cerca quello che hai, te lo diciamo qui. Vi accordate in chat.</span></li></ol></section>';
+  var acts = '<div class="bigacts"><a class="bigact primary" href="#/scan">'+ic('camera')+'<b>Aggiungi una carta</b><small>Con la fotocamera</small></a>'+
+    '<button type="button" class="bigact" data-a="add-open">'+ic('plus')+'<b>Scrivi il nome</b><small>Se la carta non è con te</small></button>'+
+    '<button type="button" class="bigact" data-a="find-open">'+ic('search')+'<b>Cerco una carta</b><small>Te la troviamo noi</small></button></div>';
+  if(!S.hideIntro) h += acts;
   if(best){
     var B = U(best.uid);
     h += '<a class="hero" href="#/match/'+best.uid+'" aria-label="Apri il miglior abbinamento con '+esc(B.nick)+'">'+
-      '<p class="label">Abbinamenti reciproci · calcolati dagli album</p>'+
+      '<p class="label">Scambi possibili · trovati confrontando gli album</p>'+
       '<div class="big">Hai <em>'+plural(list.length,'scambio possibile','scambi possibili')+'</em></div>'+
       '<div class="row" style="gap:10px">'+avatarHTML(best.uid,'sm')+'<p style="font-size:15px"><b>Il migliore: '+esc(B.nick)+'</b>'+(best.zoneTxt?' · '+esc(best.zoneTxt):'')+'<br><span class="mut">'+esc(whyText(best))+'</span></p></div>'+
       '<div class="swap"><div class="side-box"><span class="label mut">Tu dai</span>'+thumbs(best.give)+'<div class="names">'+names(best.give)+'</div></div><span class="arrow" aria-hidden="true">⇄</span>'+
       '<div class="side-box"><span class="label">Tu ricevi</span>'+thumbs(best.take)+'<div class="names">'+names(best.take)+'</div></div></div>'+
       '<span class="btn primary block">Apri il miglior abbinamento</span></a>';
   } else {
-    h += '<div class="hero"><p class="label">Abbinamenti reciproci</p><div class="big">Nessuno scambio possibile adesso</div>'+
-      '<p class="mut">Gli abbinamenti nascono quando qualcuno ha le carte della tua wishlist e cerca le copie che offri. Aggiungi carte alla wishlist o offri più doppioni.</p>'+
+    h += '<div class="hero"><p class="label">Scambi possibili</p><div class="big">Nessuno scambio possibile adesso</div>'+
+      '<p class="mut">Gli abbinamenti nascono quando qualcuno ha le carte che cerchi e cerca le copie che offri. Segna le carte che cerchi o offri più doppioni.</p>'+
       '<div class="row wrap" style="margin-top:14px"><a class="btn primary" href="#/album/ALL?st=missing">Vedi le mancanti</a><a class="btn" href="#/community">Pubblica un annuncio Cerco</a></div></div>';
   }
+  if(S.hideIntro) h += acts;
   h += '<a class="searchbar" href="#/search">'+ic('search')+'<span>Cerca carte, codici o collezionisti</span></a>';
   var nL = S.listings.filter(function(l){return l.uid!==u && !isBlocked(u,l.uid) && !U(l.uid).suspended}).length, nN = unreadNotifs(u);
   var demoTarget = u==='mala' ? 'luna' : 'mala';
@@ -1772,10 +1998,11 @@ VIEWS.home = function(){
       return '<a href="#/chat/'+p.conv+'?p='+p.id+'">'+avatarHTML(o,'sm')+'<div class="grow"><b>'+esc(what)+'</b><br><small>Tu dai '+sum(linesFrom(p,u).map(function(l){return l.qty}))+' · Tu ricevi '+sum(linesTo(p,u).map(function(l){return l.qty}))+' · '+esc(s.t)+'</small></div><span class="dot" aria-hidden="true"></span></a>';
     }).join('')+'</div>';
   } else left += '<div class="empty"><h3>Tutto in ordine</h3><p>Nessuna proposta in attesa di una tua azione.</p></div>';
-  var right = '<div class="sec"><h2>I tuoi album</h2><a href="#/album/ALL">Tutte le carte</a></div><div class="sets">'+SETS.map(function(s){
+  var mineSets = {}; myIds(u).forEach(function(id){ if(owned(u,id)) mineSets[CARD[id].set] = 1; });
+  var right = '<div class="sec"><h2>I tuoi album</h2><button type="button" class="link linkbtn" data-a="set-picker">Tutte le espansioni</button></div><div class="sets">'+SETS.filter(function(s){ return mineSets[s.id]; }).map(function(s){
     var pr = setProgress(u,s.id), sample = s.cards.filter(function(c){return owned(u,c)}).slice(0,3);
     return '<a class="setcard" href="#/album/'+s.id+'"><div class="fan" aria-hidden="true">'+sample.map(function(c){return cardHTML(c,'sm xs')}).join('')+'</div>'+
-      '<div class="grow"><p class="label mut">'+s.id+' · '+s.year+'</p><b style="display:block;margin:4px 0 8px;line-height:1.2">'+esc(s.name)+'</b><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+pr.total+'" aria-valuenow="'+pr.have+'" aria-label="Completamento '+s.id+'"><i style="width:'+Math.round(pr.have/pr.total*100)+'%"></i></div>'+
+      '<div class="grow"><p class="label mut">'+gameShort(s.game)+' · '+esc(s.id)+(s.year?' · '+s.year:'')+'</p><b style="display:block;margin:4px 0 8px;line-height:1.2">'+esc(s.name)+'</b><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+pr.total+'" aria-valuenow="'+pr.have+'" aria-label="Completamento '+s.id+'"><i style="width:'+Math.round(pr.have/pr.total*100)+'%"></i></div>'+
       '<small>'+pr.have+' su '+pr.total+' · '+plural(pr.missing,'mancante','mancanti')+' · '+plural(pr.dup,'doppione','doppioni')+'</small></div></a>';
   }).join('')+'</div>';
   h += '<div class="grid2"><div>'+left+'</div><div>'+right+'</div></div>';
@@ -1786,7 +2013,7 @@ VIEWS.home = function(){
 };
 function footHTML(){
   return '<p class="foot">MISSIN IT. · Demo locale '+MISSING_VERSION+' · Solo scambi fra persone: nessun pagamento, carrello o commissione.<br>'+
-    'Dati illustrativi: profili, conversazioni e collezioni sono fittizi; il catalogo è una selezione di 36 carte con codici e rarità da verificare. Illustrazioni originali generate, non immagini ufficiali. '+
+    'Profili, conversazioni e collezioni sono fittizi. Catalogo: Yu-Gi-Oh! da YGOPRODeck e Pokémon da TCGdex (completo quando la demo è aperta online, 48 carte di esempio offline). Illustrazioni originali generate, non immagini ufficiali. '+
     'Due copie di questo file non comunicano tra loro. Riservato a chi ha almeno '+MIN_AGE+' anni · <button type="button" class="link linkbtn" data-a="safety">Scambiare in sicurezza</button> · <a class="link" href="#/termini">Condizioni</a> · <a class="link" href="#/privacy">Privacy</a> · <a class="link" href="#/cookie">Cookie</a><br>'+KONAMI_NOTE+'</p>';
 }
 
@@ -1794,17 +2021,17 @@ function footHTML(){
    ALBUM a raccoglitore
    ========================================================================= */
 var AF = {set:'LOB',q:'',st:'all',rar:'',lang:'',cond:'',ed:'',view:'binder'};
-var ST_LABEL = {all:'Tutte',owned:'Possedute',missing:'Mancanti',dup:'Doppioni',avail:'Disponibili',wish:'Wishlist',fav:'Preferite'};
+var ST_LABEL = {all:'Tutte',owned:'Possedute',missing:'Mancanti',dup:'Doppioni',avail:'Disponibili',wish:'Cercate',fav:'Preferite'};
 function matchesQuery(c, q){
   if(!q) return true;
   q = q.toLowerCase().trim();
   var code = normCode(q);
   if(code) return c.id===code;
   var qn = q.replace(/[^a-z0-9]/g,'');
-  return c.name.toLowerCase().indexOf(q)>=0 || c.id.toLowerCase().replace('-','').indexOf(qn)>=0 || (qn && c.num===('000'+qn).slice(-3) && /^\d+$/.test(qn));
+  return c.name.toLowerCase().indexOf(q)>=0 || (c.name_it||'').toLowerCase().indexOf(q)>=0 || c.id.toLowerCase().replace('-','').indexOf(qn)>=0 || (qn && c.num===('000'+qn).slice(-3) && /^\d+$/.test(qn));
 }
 function albumIds(){
-  var u = S.me, ids = AF.set==='ALL' ? CARDS.map(function(c){return c.id}) : SET[AF.set].cards;
+  var u = S.me, ids = AF.set==='ALL' ? myIds(u, curGame()) : SET[AF.set].cards;
   return ids.filter(function(id){
     var c = CARD[id], o = owned(u,id);
     if(!matchesQuery(c, AF.q)) return false;
@@ -1824,22 +2051,23 @@ function albumIds(){
 }
 function pocketHTML(id){
   var u = S.me, c = CARD[id], o = owned(u,id), a = avail(u,id), rs = reservedQty(u,id), w = wants(u,id), f = isFav(u,id);
-  if(!o) return '<a class="pocket" href="#/card/'+id+'" aria-label="'+esc(c.name+', '+c.id+', mancante'+(w?', in wishlist':''))+'"><span class="num">'+c.num+'</span>'+ghostHTML(id,w)+'<span class="cap">'+(w?'<b style="color:var(--ac)">Cercata</b> · ':'')+'Manca</span></a>';
+  if(!o) return '<a class="pocket" href="#/card/'+id+'" aria-label="'+esc(c.name+', '+c.id+', mancante'+(w?', la stai cercando':''))+'"><span class="num">'+c.num+'</span>'+ghostHTML(id,w)+'<span class="cap">'+(w?'<b style="color:var(--ac)">Cercata</b> · ':'')+'Manca</span></a>';
   var q = '<span class="q">'+(o>1?'<span>×'+o+'</span>':'')+(a?'<span class="av">'+a+' disp.</span>':'')+(rs?'<span class="rs">'+rs+' riserv.</span>':'')+'</span>';
   return '<a class="pocket" href="#/card/'+id+'" aria-label="'+esc(c.name+', '+c.id+', '+plural(o,'copia','copie')+(a?', '+a+' disponibili':''))+'"><span class="num">'+c.num+'</span>'+(f?'<span class="fav" aria-hidden="true">★</span>':'')+cardHTML(id,'sm')+q+'<span class="cap">'+esc(c.name)+'</span></a>';
 }
 function albumBody(){
   var ids = albumIds(), u = S.me;
+  if(!ids.length && AF.set==='ALL' && !AF.q && AF.st==='all') return '<div class="empty"><h3>Non hai ancora carte '+esc(gameShort(curGame()))+'</h3><p>Aggiungi le tue carte con lo scanner o scrivendo il nome, oppure apri un’espansione per segnare quelle che cerchi.</p><div class="row wrap" style="justify-content:center"><a class="btn primary" href="#/scan">'+ic('camera')+'Scansiona una carta</a><button class="btn" data-a="add-open">'+ic('plus')+'Scrivi il nome</button><button class="btn" data-a="set-picker">Scegli un’espansione</button></div></div>';
   if(!ids.length) return '<div class="empty"><h3>Nessuna carta trovata</h3><p>Nessuna carta corrisponde a ricerca e filtri.</p><button class="btn" data-a="af-reset">Azzera filtri</button></div>';
   if(AF.view==='list'){
     return '<div class="list-cards">'+ids.map(function(id){
       var c = CARD[id], o = owned(u,id), a = avail(u,id);
-      return '<a class="lc" href="#/card/'+id+'">'+(o?cardHTML(id,'sm xs'):ghostHTML(id,wants(u,id)))+'<div class="grow"><b>'+esc(c.name)+'</b><br><small class="mono">'+c.id+'</small> <small>· '+RAR[c.rar]+'</small></div><div style="text-align:right"><b>'+(o?'×'+o:'—')+'</b><br><small>'+(o? (a? a+' disponibili' : (o===1?'ultima copia':'non offerte')) : (wants(u,id)?'in wishlist':'mancante'))+'</small></div></a>';
+      return '<a class="lc" href="#/card/'+id+'">'+(o?cardHTML(id,'sm xs'):ghostHTML(id,wants(u,id)))+'<div class="grow"><b>'+esc(c.name)+'</b><br><small class="mono">'+c.id+'</small>'+(c.rar?' <small>· '+esc(rarName(c.rar))+'</small>':'')+'</div><div style="text-align:right"><b>'+(o?'×'+o:'—')+'</b><br><small>'+(o? (a? a+' disponibili' : (o===1?'ultima copia':'non offerte')) : (wants(u,id)?'la cerchi':'mancante'))+'</small></div></a>';
     }).join('')+'</div>';
   }
   var pages = [];
   for(var i=0;i<ids.length;i+=9) pages.push(ids.slice(i,i+9));
-  var label = AF.set==='ALL' ? 'Tutte le espansioni' : SET[AF.set].id;
+  var label = AF.set==='ALL' ? 'Le mie carte' : SET[AF.set].id;
   return '<div class="binder'+(pages.length>1?' spread':'')+'">'+pages.map(function(p,k){
     var cells = p.map(pocketHTML).join('');
     for(var z=p.length; z<9 && pages.length>1; z++) cells += '<div class="pocket" aria-hidden="true" style="cursor:default;opacity:.35"><div class="ghost-card" style="border-style:solid;border-color:#25292d"></div></div>';
@@ -1848,23 +2076,32 @@ function albumBody(){
 }
 VIEWS.album = function(r){
   var u = S.me;
-  if(r.parts[1] && (SET[r.parts[1]] || r.parts[1]==='ALL')) AF.set = r.parts[1];
+  var p1 = r.parts[1] ? decodeURIComponent(r.parts[1]) : '';
+  if(p1 && (SET[p1] || p1==='ALL')) AF.set = p1;
+  if(AF.set!=='ALL' && !SET[AF.set]) AF.set = 'ALL';
+  if(AF.set!=='ALL' && SET[AF.set].game!==curGame()) S.game = SET[AF.set].game;
+  var g = curGame();
   if(r.q.st && ST_LABEL[r.q.st]) AF.st = r.q.st;
   var pr = setProgress(u, AF.set);
-  var tabs = SETS.map(function(s){ var p = setProgress(u,s.id); return '<a href="#/album/'+s.id+'"'+(AF.set===s.id?' aria-current="page"':'')+'>'+s.id+' <span class="n">'+p.have+'/'+p.total+'</span></a>'; }).join('') +
-    '<a href="#/album/ALL"'+(AF.set==='ALL'?' aria-current="page"':'')+'>Tutte <span class="n">'+setProgress(u,'ALL').have+'/'+CARDS.length+'</span></a>';
+  var mineSets = {}; myIds(u, g).forEach(function(id){ mineSets[CARD[id].set] = 1; });
+  var tabs = '<a href="#/album/ALL"'+(AF.set==='ALL'?' aria-current="page"':'')+'>Le mie carte <span class="n">'+myIds(u,g).filter(function(id){return owned(u,id)}).length+'</span></a>'+
+    SETS.filter(function(s){ return s.game===g && (mineSets[s.id] || s.id===AF.set); }).map(function(s){ var p = setProgress(u,s.id); return '<a href="#/album/'+encodeURIComponent(s.id)+'"'+(AF.set===s.id?' aria-current="page"':'')+'>'+esc(s.id)+' <span class="n">'+p.have+'/'+p.total+'</span></a>'; }).join('') +
+    '<button type="button" data-a="set-picker">'+ic('search','style="width:16px;height:16px"')+'Altre espansioni</button>';
   var nF = (AF.st!=='all'?1:0)+(AF.rar?1:0)+(AF.lang?1:0)+(AF.cond?1:0)+(AF.ed?1:0);
   var chips = [];
   if(AF.st!=='all') chips.push(['st',ST_LABEL[AF.st]]);
-  if(AF.rar) chips.push(['rar',RAR[AF.rar]]);
+  if(AF.rar) chips.push(['rar',rarName(AF.rar)]);
   if(AF.lang) chips.push(['lang',LANGS[AF.lang]]);
   if(AF.cond) chips.push(['cond',AF.cond==='G'?'Solo gradate':CONDS[AF.cond]]);
   if(AF.ed) chips.push(['ed',EDS[AF.ed]]);
-  var title = AF.set==='ALL' ? 'Tutte le espansioni' : SET[AF.set].name;
-  var h = '<p class="label">Album · Yu-Gi-Oh! TCG</p><h1 style="margin:8px 0 4px">'+esc(title)+'</h1>'+
-    '<p class="note">'+(AF.set==='ALL'?'Selezione demo di 36 carte da 3 espansioni.':'Selezione demo di 12 carte · '+SET[AF.set].year+' · catalogo illustrativo')+'</p>'+
+  var title = AF.set==='ALL' ? 'Le mie carte' : SET[AF.set].name+(SET[AF.set].name_it?' · '+SET[AF.set].name_it:'');
+  var cs = AF.set!=='ALL' && SET[AF.set];
+  var h = '<div class="row between wrap" style="gap:10px"><p class="label">Album · '+esc(gameName(g))+'</p>'+gameSwitch()+'</div><h1 style="margin:8px 0 4px">'+esc(title)+'</h1>'+
+    '<p class="note">'+(!cs ? 'Le carte '+esc(gameShort(g))+' che hai o che cerchi. Per vedere un’espansione intera tocca “Altre espansioni”.' :
+      plural(cs.cards.length,'carta','carte')+(cs.year?' · '+cs.year:'')+(cs.full?' · catalogo completo':' · solo le carte di esempio: il catalogo completo si carica online'))+'</p>'+
+    catalogNote()+
     '<nav class="seg set-tabs" aria-label="Espansioni">'+tabs+'</nav>'+
-    '<div style="margin-top:16px"><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+pr.total+'" aria-valuenow="'+pr.have+'" aria-label="Completamento album"><i style="width:'+Math.round(pr.have/pr.total*100)+'%"></i></div>'+
+    '<div style="margin-top:16px"><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+pr.total+'" aria-valuenow="'+pr.have+'" aria-label="Completamento album"><i style="width:'+(pr.total?Math.round(pr.have/pr.total*100):0)+'%"></i></div>'+
     '<div class="stats"><span><b>'+pr.have+' su '+pr.total+'</b> possedute</span><span><b>'+pr.missing+'</b> '+(pr.missing===1?'mancante':'mancanti')+'</span><span><b>'+pr.dup+'</b> '+(pr.dup===1?'doppione':'doppioni')+'</span><span><b>'+pr.av+'</b> '+(pr.av===1?'disponibile':'disponibili')+' per lo scambio</span><span><b>'+eur(pr.val)+'</b> valore dichiarato · <b>'+eur(pr.valAv)+'</b> in scambio</span></div></div>'+
     '<div class="toolbar"><input class="inp" id="album-q" type="search" data-in="album-q" placeholder="Cerca per nome o codice, es. LOB-005" value="'+esc(AF.q)+'" aria-label="Cerca nell’album per nome o codice" autocomplete="off">'+
     '<button class="btn" data-a="af-open">'+ic('filter')+'Filtri'+(nF?' · '+nF:'')+'</button>'+
@@ -1872,7 +2109,7 @@ VIEWS.album = function(r){
     '<button class="btn primary" data-a="add-open">'+ic('plus')+'Aggiungi</button><button class="btn" data-a="csv-open">CSV</button></div>'+
     (chips.length ? '<div class="chips" style="margin:-4px 0 12px">'+chips.map(function(c){return '<button class="chip ac" data-a="af-clear" data-k="'+c[0]+'" aria-label="Rimuovi filtro '+esc(c[1])+'">'+esc(c[1])+' ✕</button>';}).join('')+'<button class="chip" data-a="af-reset">Azzera</button></div>' : '')+
     '<div id="album-body">'+albumBody()+'</div>'+
-    '<p class="note" style="margin-top:14px">Le tasche tratteggiate sono le carte che ti mancano: quelle in verde sono nella tua wishlist. L’ultima copia di ogni carta è protetta e non viene offerta, salvo tuo consenso nella scheda della carta.</p>';
+    '<p class="note" style="margin-top:14px">Le tasche tratteggiate sono le carte che ti mancano: quelle in verde sono tra le carte che cerchi. L’ultima copia di ogni carta è protetta e non viene offerta, salvo tuo consenso nella scheda della carta.</p>';
   return h;
 };
 function filterSheet(){
@@ -1880,15 +2117,13 @@ function filterSheet(){
   openSheet('Filtri album',
     '<form id="af-form" data-f="af-apply"><fieldset style="border:0;padding:0;margin:0 0 14px"><legend class="field" style="font-weight:600;font-size:13.5px;margin-bottom:8px">Mostra</legend><div class="chips">'+
     Object.keys(ST_LABEL).map(function(k){return '<label class="chip" style="min-height:40px;cursor:pointer"><input type="radio" name="st" value="'+k+'"'+(AF.st===k?' checked':'')+' style="accent-color:var(--ac)"> '+ST_LABEL[k]+'</label>'}).join('')+'</div></fieldset>'+
-    '<label class="field"><span>Rarità</span><select class="inp" name="rar">'+opt(RAR,AF.rar,'Tutte le rarità')+'</select></label>'+
+    (function(){ var ids = AF.set==='ALL' ? myIds(S.me, curGame()) : SET[AF.set].cards, rs = {}; ids.forEach(function(id){ var r = CARD[id].rar; if(r) rs[r] = rarName(r); });
+      return Object.keys(rs).length ? '<label class="field"><span>Rarità</span><select class="inp" name="rar">'+opt(rs,AF.rar,'Tutte le rarità')+'</select></label>' : ''; })()+
     '<label class="field"><span>Lingua delle copie</span><select class="inp" name="lang">'+opt(LANGS,AF.lang,'Tutte le lingue')+'</select></label>'+
     '<label class="field"><span>Condizione delle copie</span><select class="inp" name="cond">'+opt(CONDS,AF.cond,'Tutte le condizioni')+'<option value="G"'+(AF.cond==='G'?' selected':'')+'>Solo gradate</option></select></label>'+
     '<label class="field"><span>Edizione delle copie</span><select class="inp" name="ed">'+opt(EDS,AF.ed,'Tutte le edizioni')+'</select></label>'+
     '<p class="note">Lingua, condizione ed edizione filtrano le carte di cui possiedi almeno una copia con quelle caratteristiche.</p></form>',
     {foot:'<button class="btn" type="button" data-a="af-reset">Azzera</button><button class="btn primary" type="submit" form="af-form">Applica</button>'});
-}
-function cardOptions(sel){
-  return SETS.map(function(s){ return '<optgroup label="'+esc(s.id+' · '+s.name)+'">'+s.cards.map(function(c){return '<option value="'+c+'"'+(sel===c?' selected':'')+'>'+c+' · '+esc(CARD[c].name)+'</option>'}).join('')+'</optgroup>'; }).join('');
 }
 /* Scelta della condizione a pulsanti, con la descrizione sotto: chi cerca la carta la vede prima di proporre. */
 function condPicker(cur, price){
@@ -1926,8 +2161,8 @@ function condLegend(){
 }
 function addSheet(cardId){
   openSheet('Aggiungi copie',
-    '<form id="add-form" data-f="add-copy"><label class="field"><span>Carta</span><select class="inp" name="card" required>'+cardOptions(cardId||'')+'</select><small>Cerca per codice: il catalogo demo contiene 36 carte di LOB, MRD e SDK.</small></label>'+
-    variantFields()+'<label class="check"><input type="checkbox" name="wishonly"> <span>Non la possiedo: aggiungila solo alla wishlist</span></label></form>',
+    '<form id="add-form" data-f="add-copy">'+cardPicker(cardId||'')+
+    variantFields()+'<label class="check"><input type="checkbox" name="wishonly"> <span>Non la possiedo: segnala solo come carta che cerco</span></label></form>',
     {foot:'<button class="btn" type="button" data-a="sheet-close">Annulla</button><button class="btn primary" type="submit" form="add-form">Salva</button>'});
 }
 
@@ -1941,15 +2176,18 @@ VIEWS.card = function(r){
   var items = me().inv.filter(function(i){return i.card===id});
   var h = '<a class="btn ghost sm" href="#/album/'+c.set+'" style="margin:-6px 0 8px -8px">'+ic('back')+'Album '+c.set+'</a>';
   h += '<div class="detail"><div><div class="big-card">'+(o?cardHTML(id):ghostHTML(id,w))+'</div><p class="note" style="text-align:center;margin-top:12px">Illustrazione originale generata da MISSIN IT.<br>Non è l’immagine ufficiale della carta.</p></div><div>';
-  h += '<p class="label">'+esc(set.name)+' · '+set.year+'</p><h1 style="margin:8px 0 10px">'+esc(c.name)+'</h1>'+
-    '<div class="chips">'+chip(c.id,'ac')+chip(RAR[c.rar])+chip(TYPES[c.type])+'<span class="chip warn" title="Nome reale; codice, numerazione e rarità da verificare sulla fonte ufficiale">Dato illustrativo</span></div>';
+  h += '<p class="label">'+esc(gameShort(c.game)+' · '+set.name)+(set.year?' · '+set.year:'')+'</p><h1 style="margin:8px 0 10px">'+esc(c.name)+'</h1>'+(c.name_it?'<p class="mut" style="margin:-4px 0 10px">In italiano: <b>'+esc(c.name_it)+'</b></p>':'')+
+    '<div class="chips">'+chip(c.id,'ac')+(c.rar?chip(rarName(c.rar)):'')+(c.game==='ygo'?chip(TYPES[c.type]||'Carta'):'')+(c.stub?'<span class="chip warn">Catalogo non ancora caricato</span>':'')+'</div>';
   h += '<div class="row wrap" style="margin:16px 0">'+
-    '<button class="btn'+(w?' primary':'')+'" data-a="wish" data-c="'+id+'" aria-pressed="'+w+'">'+ic('heart')+(w?'In wishlist':'Aggiungi alla wishlist')+'</button>'+
+    '<button class="btn'+(w?' primary':'')+'" data-a="wish" data-c="'+id+'" aria-pressed="'+w+'">'+ic('heart')+(w?'La stai cercando':'La cerco')+'</button>'+
     '<button class="btn'+(f?' primary':'')+'" data-a="fav" data-c="'+id+'" aria-pressed="'+f+'">'+ic('star')+(f?'Preferita':'Preferita')+'</button>'+
     '<button class="btn" data-a="add-open" data-c="'+id+'">'+ic('plus')+'Aggiungi copia</button>'+
     '<button class="btn" data-a="send-card-pick" data-c="'+id+'">'+ic('chat')+'Invia in chat</button></div>';
-  h += '<dl class="kv"><dt>Codice catalogo</dt><dd class="mono">'+c.id+'</dd><dt>Stampe europee</dt><dd><span class="mono">'+c.set+'-EN'+c.num+'</span>, <span class="mono">'+c.set+'-IT'+c.num+'</span> … (sigla lingua nel codice)</dd>'+
-    '<dt>Ristampe</dt><dd>'+(c.prints.length? c.prints.map(function(p){return '<a class="link" href="#/card/'+p+'">'+p+'</a> ('+esc(SET[CARD[p].set].name)+')'}).join(', ') : 'Nessuna nel catalogo demo')+'</dd></dl>';
+  var prints = printsOf(c), numShow = c.num.replace(/~.*$/,'');
+  h += '<dl class="kv"><dt>Codice catalogo</dt><dd class="mono">'+esc(c.id)+'</dd>'+
+    (c.game==='ygo' ? '<dt>Sulla carta</dt><dd><span class="mono">'+esc(c.set)+'-EN'+esc(numShow)+'</span>, <span class="mono">'+esc(c.set)+'-IT'+esc(numShow)+'</span> … (la sigla della lingua cambia)</dd>'+
+      '<dt>Ristampe</dt><dd>'+(prints.length? prints.slice(0,12).map(function(p){return '<a class="link" href="#/card/'+encodeURIComponent(p)+'">'+esc(p)+'</a> ('+esc(SET[CARD[p].set].name)+')'}).join(', ')+(prints.length>12?' e altre '+(prints.length-12):'') : 'Nessuna nel catalogo')+'</dd>'
+    : '<dt>Sulla carta</dt><dd>Numero <span class="mono">'+esc(/^\d+$/.test(numShow)?String(+numShow):numShow)+'</span> dell’espansione '+esc(set.name)+(set.name_it?' ('+esc(set.name_it)+')':'')+'</dd>')+'</dl>';
   /* Copie */
   h += '<div class="sec"><h2>Le mie copie</h2><span class="mut">'+plural(o,'copia','copie')+'</span></div><div class="panel tight">';
   if(items.length){
@@ -1959,7 +2197,7 @@ VIEWS.card = function(r){
         '<div class="row" style="gap:6px"><div class="stepper" role="group" aria-label="Quantità '+esc(LANGS[it.lang]+' '+condName(it.cond))+'"><button data-a="inv-step" data-i="'+it.id+'" data-d="-1" aria-label="Togli una copia">−</button><output>'+it.qty+'</output><button data-a="inv-step" data-i="'+it.id+'" data-d="1" aria-label="Aggiungi una copia">+</button></div>'+
         '<button class="icon-btn" data-a="inv-del" data-i="'+it.id+'" aria-label="Rimuovi questa variante">'+ic('trash')+'</button></div></div>';
     }).join('');
-  } else h += '<div class="empty" style="border:0;padding:16px"><h3>Non la possiedi</h3><p>'+(w?'È nella tua wishlist: la cerchiamo negli album degli altri.':'Aggiungila alla wishlist per trovarla negli scambi.')+'</p></div>';
+  } else h += '<div class="empty" style="border:0;padding:16px"><h3>Non la possiedi</h3><p>'+(w?'La stai cercando: la cerchiamo negli album degli altri.':'Tocca “La cerco” e te la troviamo negli album degli altri.')+'</p></div>';
   if(w) h += '<label class="field" style="margin-top:12px"><span>Condizione minima che accetti <button type="button" class="link" data-a="cond-help">Legenda</button></span><select class="inp" data-in="wmin" data-c="'+id+'"><option value="">Qualsiasi condizione</option>'+
       COND_ORDER.map(function(k){ return '<option value="'+k+'"'+(wishMin(u,id)===k?' selected':'')+'>Almeno '+esc(CONDS[k])+' ('+k+')</option>'; }).join('')+
       '</select><small>Negli abbinamenti vedi solo le copie in questa condizione o migliore.</small></label>';
@@ -2038,8 +2276,8 @@ VIEWS.trades = function(r){
   var h = '<p class="label">Scambi</p><h1 style="margin:8px 0 14px">Scambi</h1>'+
     '<nav class="seg" aria-label="Sezioni scambi"><a href="#/trades/abbinamenti"'+(tab==='abbinamenti'?' aria-current="page"':'')+'>Abbinamenti <span class="n">'+M.list.length+'</span></a><a href="#/trades/proposte"'+(tab==='proposte'?' aria-current="page"':'')+'>In corso <span class="n">'+active.length+'</span></a><a href="#/trades/storico"'+(tab==='storico'?' aria-current="page"':'')+'>Storico <span class="n">'+hist.length+'</span></a></nav>';
   if(tab==='abbinamenti'){
-    h += '<p class="note" style="margin:14px 0">Abbinamenti reciproci calcolati su wishlist e copie disponibili, ordinati per numero di carte scambiabili, zona e preferenza di consegna. Escludiamo te stesso, i profili bloccati o sospesi e le copie riservate o protette.</p>';
-    h += M.list.length ? '<div class="list cols">'+M.list.map(matchCard).join('')+'</div>' : '<div class="empty"><h3>Nessun abbinamento reciproco</h3><p>Aggiungi carte alla wishlist o offri più copie.</p><a class="btn primary" href="#/album/ALL?st=missing">Vedi le mancanti</a></div>';
+    h += '<p class="note" style="margin:14px 0">Abbinamenti reciproci calcolati sulle carte che cercate e sulle copie disponibili, ordinati per numero di carte scambiabili, zona e preferenza di consegna. Escludiamo te stesso, i profili bloccati o sospesi e le copie riservate o protette.</p>';
+    h += M.list.length ? '<div class="list cols">'+M.list.map(matchCard).join('')+'</div>' : '<div class="empty"><h3>Nessun abbinamento reciproco</h3><p>Segna le carte che cerchi o offri più copie.</p><a class="btn primary" href="#/album/ALL?st=missing">Vedi le mancanti</a></div>';
     if(M.near.length) h += '<div class="sec"><h2>Perché non vedi altri profili</h2></div><div class="list">'+M.near.map(function(n){return '<div class="near">'+avatarHTML(n.uid,'xs')+' <b>'+esc(U(n.uid).nick)+'</b>: '+n.text+'</div>'}).join('')+'</div>';
   } else if(tab==='proposte'){
     var groups = [
@@ -2078,8 +2316,8 @@ VIEWS.match = function(r){
   var key = u+'>'+o;
   if(!MSEL[key]){ MSEL[key] = {}; m.lines.forEach(function(l){ MSEL[key][lineKey(l,u)] = 1; }); }
   var sel = MSEL[key];
-  var allGive = CARDS.map(function(c){return c.id}).filter(function(c){return availFor(u,c,o).length>0});
-  var allTake = CARDS.map(function(c){return c.id}).filter(function(c){return availFor(o,c,u).length>0});
+  var allGive = heldIds().filter(function(c){return availFor(u,c,o).length>0});
+  var allTake = heldIds().filter(function(c){return availFor(o,c,u).length>0});
   var pickRow = function(side, c, max, tag){
     var all = side==='g' ? availFor(u,c,o) : availFor(o,c,u), mn = side==='g' ? wishMin(o,c) : wishMin(u,c);
     return pickKeys(side, c, all).map(function(k){
@@ -2099,7 +2337,7 @@ VIEWS.match = function(r){
     (giveFirst.length ? giveFirst.map(function(c){return pickRow('g',c,avail(u,c),'Cerca questa carta')}).join('') : '<div class="near">Nessuna delle carte che cerca è disponibile nel tuo album.</div>')+
     (giveRest.length ? '<details><summary class="link" style="display:flex;align-items:center;min-height:44px">Altre tue carte disponibili ('+giveRest.length+')</summary>'+giveRest.map(function(c){return pickRow('g',c,avail(u,c))}).join('')+'</details>':'')+'</section>'+
     '<section><div class="sec" style="margin-top:6px"><h2>Tu ricevi</h2><span class="mut">'+nT+' selezionate</span></div>'+
-    (takeFirst.length ? takeFirst.map(function(c){return pickRow('t',c,avail(o,c),'Nella tua wishlist')}).join('') : '<div class="near">Non ha copie disponibili delle carte che cerchi.</div>')+
+    (takeFirst.length ? takeFirst.map(function(c){return pickRow('t',c,avail(o,c),'Tra le carte che cerchi')}).join('') : '<div class="near">Non ha copie disponibili delle carte che cerchi.</div>')+
     (takeRest.length ? '<details><summary class="link" style="display:flex;align-items:center;min-height:44px">Altre sue carte disponibili ('+takeRest.length+')</summary>'+takeRest.map(function(c){return pickRow('t',c,avail(o,c))}).join('')+'</details>':'')+'</section></div>';
   h += '<div class="sticky-actions"><button class="btn" data-a="dm" data-u="'+o+'">'+ic('chat')+'Scrivi a '+esc(B.nick)+'</button><button class="btn primary" data-a="propose-sel" data-u="'+o+'"'+(nG&&nT?'':' aria-disabled="true"')+'>Proponi scambio</button></div>';
   return h;
@@ -2116,12 +2354,12 @@ function openComposer(o, opt){
   var method = opt.method || (p ? p.method : (U(u).pref==='spedizione' || U(o).pref==='spedizione' ? 'spedizione' : 'mano'));
   var place = opt.place != null ? opt.place : (p ? p.place : (method==='mano' ? (zoneOf(o)||zoneOf(u)||'') : 'Spedizione tracciata'));
   var note = p ? p.note : '';
-  var giveIds = CARDS.map(function(c){return c.id}).filter(function(c){return availFor(u,c,o,exceptPid).length>0 || Object.keys(d).some(function(k){ return k.split(':')[0]==='g' && k.split(':')[1]===c; })});
-  var takeIds = CARDS.map(function(c){return c.id}).filter(function(c){return availFor(o,c,u,exceptPid).length>0 || Object.keys(d).some(function(k){ return k.split(':')[0]==='t' && k.split(':')[1]===c; })});
+  var giveIds = heldIds().filter(function(c){return availFor(u,c,o,exceptPid).length>0 || Object.keys(d).some(function(k){ return k.split(':')[0]==='g' && k.split(':')[1]===c; })});
+  var takeIds = heldIds().filter(function(c){return availFor(o,c,u,exceptPid).length>0 || Object.keys(d).some(function(k){ return k.split(':')[0]==='t' && k.split(':')[1]===c; })});
   giveIds.sort(function(a,b){return (wants(o,b)?1:0)-(wants(o,a)?1:0)}); takeIds.sort(function(a,b){return (wants(u,b)?1:0)-(wants(u,a)?1:0)});
   var title = opt.mode==='counter' ? 'Controproposta a '+U(o).nick : opt.mode==='edit' ? 'Modifica proposta' : 'Proposta a '+U(o).nick;
   function row(side, c){
-    var all = side==='g' ? availFor(u,c,o,exceptPid) : availFor(o,c,u,exceptPid), tag = side==='g' ? (wants(o,c)?'Cerca questa carta':'') : (wants(u,c)?'Nella tua wishlist':'');
+    var all = side==='g' ? availFor(u,c,o,exceptPid) : availFor(o,c,u,exceptPid), tag = side==='g' ? (wants(o,c)?'Cerca questa carta':'') : (wants(u,c)?'Tra le carte che cerchi':'');
     var keys = pickKeys(side, c, all); Object.keys(d).forEach(function(k){ var p = k.split(':'); if(p[0]===side && p[1]===c && keys.indexOf(k)<0) keys.push(k); });
     return keys.map(function(k){
       var gc = k.split(':')[2], cs = all.filter(function(x){ return gc ? x===gc : !isG(x); }), max = cs.length, q = d[k]||0, nm = esc(CARD[c].name+(gc?' '+gLabel(gc):''));
@@ -2278,7 +2516,7 @@ function msgHTML(m, u, c){
   if(m.type==='proposal') return propHTML(m, u, c);
   var body = '';
   if(m.type==='photo') body = '<img class="ph" src="'+esc(m.img)+'" alt="Foto delle condizioni della carta" data-a="zoom">'+(m.text?'<div class="bub" style="margin-top:4px">'+esc(m.text)+'</div>':'');
-  else if(m.type==='card') body = '<a class="cardmsg" href="#/card/'+m.card+'">'+cardHTML(m.card,'sm')+'<div><small class="label mut">Scheda carta</small><br><b>'+esc(CARD[m.card].name)+'</b><br><small class="mono">'+m.card+'</small> <small>· '+esc(RAR[CARD[m.card].rar])+'</small></div></a>';
+  else if(m.type==='card') body = '<a class="cardmsg" href="#/card/'+m.card+'">'+cardHTML(m.card,'sm')+'<div><small class="label mut">Scheda carta</small><br><b>'+esc(CARD[m.card].name)+'</b><br><small class="mono">'+m.card+'</small> <small>· '+esc(rarName(CARD[m.card].rar))+'</small></div></a>';
   else body = '<div class="bub">'+esc(m.text)+'</div>';
   return '<div class="m'+(mine?' mine':'')+(m.status==='sending'?' sending':'')+'" id="m-'+esc(m.cid)+'">'+body+tm+'</div>';
 }
@@ -2404,9 +2642,9 @@ VIEWS.u = function(r){
       '<button class="btn" data-a="report" data-kind="utente" data-ref="'+o+'">'+ic('flag')+'Segnala</button></div>';
   }
   if(blockedByMe) return h + '<div class="notice" style="margin-top:16px">Hai bloccato questo profilo: non vedrai i suoi annunci né abbinamenti e non potrete scrivervi.</div>';
-  var offer = CARDS.filter(function(c){return avail(o,c.id)>0}).map(function(c){return c.id});
+  var offer = heldIds().filter(function(c){return avail(o,c)>0});
   h += '<div class="sec"><h2>Offre</h2><span class="mut">'+offer.length+'</span></div>'+(B.showInv ? (offer.length? '<div class="list-cards">'+offer.map(function(c){return '<a class="lc" href="#/card/'+c+'">'+cardHTML(c,'sm xs')+'<div class="grow"><b>'+esc(CARD[c].name)+'</b><br><small class="mono">'+c+'</small></div><small>'+avail(o,c)+' disp.'+(wants(u,c)&&!self?' · <b style="color:var(--ac)">la cerchi</b>':'')+'</small></a>'}).join('')+'</div>' : '<div class="empty" style="padding:18px">Nessuna copia disponibile.</div>') : '<div class="empty" style="padding:18px">Ha scelto di non mostrare le disponibilità nel profilo.</div>');
-  h += '<div class="sec"><h2>Cerca</h2><span class="mut">'+B.wish.length+'</span></div>'+(B.wish.length? '<div class="list-cards">'+B.wish.map(function(c){return '<a class="lc" href="#/card/'+c+'">'+ghostHTML(c,true)+'<div class="grow"><b>'+esc(CARD[c].name)+'</b><br><small class="mono">'+c+'</small></div>'+(!self&&avail(u,c)?'<small style="color:var(--ac)">ne hai '+avail(u,c)+' disp.</small>':'')+'</a>'}).join('')+'</div>' : '<div class="empty" style="padding:18px">Wishlist vuota.</div>');
+  h += '<div class="sec"><h2>Cerca</h2><span class="mut">'+B.wish.length+'</span></div>'+(B.wish.length? '<div class="list-cards">'+B.wish.map(function(c){return '<a class="lc" href="#/card/'+c+'">'+ghostHTML(c,true)+'<div class="grow"><b>'+esc(CARD[c].name)+'</b><br><small class="mono">'+c+'</small></div>'+(!self&&avail(u,c)?'<small style="color:var(--ac)">ne hai '+avail(u,c)+' disp.</small>':'')+'</a>'}).join('')+'</div>' : '<div class="empty" style="padding:18px">Non stai cercando nessuna carta.</div>');
   h += '<div class="sec"><h2>Recensioni</h2></div>'+reviewsHTML(o);
   return h;
 };
@@ -2417,7 +2655,7 @@ VIEWS.u = function(r){
 var CF = {kind:'',set:'',zone:false};
 function listingHTML(l){
   var u = S.me, c = CARD[l.card], mine = l.uid===u, has = owned(u,l.card), a = avail(u,l.card);
-  var hint = l.kind==='cerco' ? (a&&!mine ? '<span class="chip ac">Ne hai '+a+' disponibili</span>' : '') : (wants(u,l.card)&&!mine ? '<span class="chip ac">È nella tua wishlist</span>' : '');
+  var hint = l.kind==='cerco' ? (a&&!mine ? '<span class="chip ac">Ne hai '+a+' disponibili</span>' : '') : (wants(u,l.card)&&!mine ? '<span class="chip ac">La stai cercando</span>' : '');
   return '<article class="listing">'+(l.kind==='offro'||has?cardHTML(l.card,'sm'):ghostHTML(l.card,true))+'<div class="body"><div class="row between"><span class="kind '+l.kind+'">'+l.kind+'</span><small>'+ago(l.ts)+'</small></div>'+
     '<a href="#/card/'+l.card+'" style="text-decoration:none"><b style="display:block;margin:8px 0 2px;font-size:16px">'+esc(c.name)+'</b></a><small class="mono">'+c.id+'</small>'+
     '<p style="font-size:14px;margin:8px 0;color:#d7d9d4">'+esc(l.note)+'</p>'+
@@ -2430,7 +2668,7 @@ VIEWS.community = function(r){
   var ls = S.listings.filter(function(l){ return !isBlocked(u,l.uid) && !U(l.uid).suspended && (!CF.kind || l.kind===CF.kind) && (!CF.set || CARD[l.card].set===CF.set) && (!CF.zone || (zoneOf(l.uid) && ZONES[zoneOf(l.uid)]===ZONES[me().zone])); }).sort(function(a,b){return b.ts-a.ts});
   var h = '<p class="label">Community</p><div class="row between wrap" style="margin:8px 0 14px"><h1>Cerco e Offro</h1><button class="btn primary" data-a="listing-new">'+ic('plus')+'Nuovo annuncio</button></div>'+
     '<div class="row wrap" style="gap:8px;margin-bottom:14px"><div class="seg" role="group" aria-label="Tipo annuncio">'+[['','Tutti'],['cerco','Cerco'],['offro','Offro']].map(function(k){return '<button type="button" data-a="cf" data-k="kind" data-v="'+k[0]+'" aria-pressed="'+(CF.kind===k[0])+'">'+k[1]+'</button>'}).join('')+'</div>'+
-    '<select class="inp" style="width:auto;max-width:100%;min-height:44px;flex:1 1 180px" data-in="cf-set" aria-label="Filtra per espansione"><option value="">Tutte le espansioni</option>'+SETS.map(function(s){return '<option value="'+s.id+'"'+(CF.set===s.id?' selected':'')+'>'+s.id+' · '+esc(s.name)+'</option>'}).join('')+'</select>'+
+    '<select class="inp" style="width:auto;max-width:100%;min-height:44px;flex:1 1 180px" data-in="cf-set" aria-label="Filtra per espansione"><option value="">Tutte le espansioni</option>'+SETS.filter(function(s){ return S.listings.some(function(l){ return CARD[l.card] && CARD[l.card].set===s.id; }); }).map(function(s){return '<option value="'+esc(s.id)+'"'+(CF.set===s.id?' selected':'')+'>'+esc(gameShort(s.game)+' · '+s.id+' · '+s.name)+'</option>'}).join('')+'</select>'+
     '<label class="check" style="padding:0 6px"><input type="checkbox" data-in="cf-zone"'+(CF.zone?' checked':'')+'> <span>Solo la mia provincia</span></label></div>';
   h += ls.length ? '<div class="list cols">'+ls.map(listingHTML).join('')+'</div>' : '<div class="empty"><h3>Nessun annuncio</h3><p>Nessun annuncio corrisponde ai filtri.</p></div>';
   h += '<p class="note" style="margin-top:16px">Gli annunci collegano una carta del catalogo a un profilo. Il contatto avviene solo in chat privata: telefono e indirizzo non vengono mai mostrati.</p>';
@@ -2441,7 +2679,7 @@ function listingSheet(kind, card){
   openSheet('Nuovo annuncio',
     '<form id="lf" data-f="listing-add"><fieldset style="border:0;padding:0;margin:0 0 14px"><legend style="font-weight:600;font-size:13.5px;margin-bottom:8px">Tipo</legend><div class="chips">'+
     '<label class="chip" style="min-height:44px;cursor:pointer"><input type="radio" name="kind" value="cerco"'+(kind!=='offro'?' checked':'')+' style="accent-color:var(--ac)"> Cerco</label><label class="chip" style="min-height:44px;cursor:pointer"><input type="radio" name="kind" value="offro"'+(kind==='offro'?' checked':'')+' style="accent-color:var(--ac)"> Offro</label></div></fieldset>'+
-    '<label class="field"><span>Carta</span><select class="inp" name="card" required>'+cardOptions(card||'')+'</select></label>'+
+    cardPicker(card||'')+
     '<label class="field"><span>Dettagli</span><textarea class="inp" name="note" maxlength="200" rows="3" placeholder="Lingua, edizione, condizione, preferenza di consegna"></textarea></label>'+
     '<p class="note">Per gli annunci Offro serve almeno una copia disponibile nel tuo album.</p><p id="lf-err" class="notice bad" hidden role="alert"></p></form>',
     {foot:'<button class="btn" type="button" data-a="sheet-close">Annulla</button><button class="btn primary" type="submit" form="lf">Pubblica</button>'});
@@ -2476,7 +2714,7 @@ VIEWS.search = function(r){
 function searchResults(q){
   var u = S.me;
   if(!q) return '<p class="note" style="margin-top:14px">Suggerimenti: <button class="link" data-a="sq" data-q="Dark Magician">Dark Magician</button> · <button class="link" data-a="sq" data-q="SDK-001">SDK-001</button> · <button class="link" data-a="sq" data-q="Luna">Luna</button> · <button class="link" data-a="sq" data-q="Exodia">Exodia</button></p>';
-  var cs = CARDS.filter(function(c){return matchesQuery(c,q)});
+  var cs = searchCards(q, {limit:60});
   var ps = Object.keys(S.users).filter(function(x){return x!==u && !isBlocked(u,x) && U(x).nick.toLowerCase().indexOf(q.toLowerCase())>=0});
   var ls = S.listings.filter(function(l){return !isBlocked(u,l.uid) && (CARD[l.card].name.toLowerCase().indexOf(q.toLowerCase())>=0 || l.card===normCode(q))});
   var h = '';
@@ -2498,7 +2736,7 @@ VIEWS.settings = function(){
     '<label class="check"><input type="checkbox" data-in="set-flaky"'+(S.settings.flaky?' checked':'')+'><span><b>Simula rete instabile</b><br><small>Metà dei messaggi fallisce: prova “Riprova” senza duplicati.</small></span></label>'+
     '<label class="check"><input type="checkbox" data-in="set-mod"'+(S.settings.mod?' checked':'')+'><span><b>Accesso moderatore demo</b><br><small>Online il pannello è riservato agli account con ruolo moderatore, verificato dal server.</small></span></label>'+
     '<div class="row wrap" style="margin-top:12px"><button class="btn" data-a="switcher">'+ic('switcher')+'Cambia profilo</button><button class="btn" data-a="selftest">'+ic('check')+'Esegui autodiagnosi</button><button class="btn danger" data-a="reset">Ripristina demo</button></div></div>';
-  h += '<div class="sec"><h2>Informazioni</h2></div><div class="panel"><dl class="kv"><dt>Versione</dt><dd>'+MISSING_VERSION+'</dd><dt>Catalogo</dt><dd>3 espansioni, '+CARDS.length+' carte, dati illustrativi</dd><dt>Profili</dt><dd>'+Object.keys(S.users).length+' fittizi</dd><dt>Prova storage</dt><dd>Aggiungi <span class="kbd">?nostorage</span> all’indirizzo per simulare lo storage disattivato</dd></dl></div>';
+  h += '<div class="sec"><h2>Informazioni</h2></div><div class="panel"><dl class="kv"><dt>Versione</dt><dd>'+MISSING_VERSION+'</dd><dt>Catalogo</dt><dd>'+['ygo','pkm'].map(function(g){ var n = SETS.filter(function(s){return s.game===g}).length; return esc(gameShort(g))+': '+n+(n===1?' espansione':' espansioni')+(CATALOG[g].st==='done'?' (completo, '+esc(CATALOG[g].source)+', '+esc(CATALOG[g].built)+')':CATALOG[g].st==='loading'?' (caricamento…)':' (solo esempi)'); }).join('<br>')+'</dd><dt>Profili</dt><dd>'+Object.keys(S.users).length+' fittizi</dd><dt>Prova storage</dt><dd>Aggiungi <span class="kbd">?nostorage</span> all’indirizzo per simulare lo storage disattivato</dd></dl></div>';
   return h + footHTML();
 };
 function csvSheet(){
@@ -2626,7 +2864,7 @@ VIEWS.scan = function(){
   if(SC.phase==='result' || SC.phase==='manual'){
     var pick = SC.pick;
     h += (SC.phase==='manual' ? '<details class="panel" style="margin-top:12px"><summary class="link" style="min-height:40px;display:flex;align-items:center;cursor:pointer">Oppure scegli la carta dall’elenco</summary>' : '<div class="panel" style="margin-top:12px"><h3>Conferma e salva</h3>')+
-      '<form data-f="sc-save" style="margin-top:12px"><label class="field"><span>Carta</span><select class="inp" name="card" required><option value="">Scegli…</option>'+cardOptions(pick||'')+'</select></label>'+variantFields(SC.read&&SC.read.lang||'EN','UNL','NM')+
+      '<form data-f="sc-save" style="margin-top:12px">'+cardPicker(pick||'')+variantFields(SC.read&&SC.read.lang||'EN','UNL','NM')+
       '<p class="note" style="margin:-4px 0 12px">Lo scanner riconosce codice e nome. Edizione, condizione o gradazione e prezzo li scegli tu.</p>'+
       '<label class="check"><input type="checkbox" name="trade" checked> <span><b>Disponibile per lo scambio</b><br><small>Chi la cerca la vede nel tuo profilo, con condizione o gradazione e prezzo.</small></span></label>'+
       '<div class="row wrap"><button class="btn primary" type="submit">Salva nel profilo</button><button class="btn" type="button" data-a="sc-reset">Scansiona un’altra</button></div></form>'+(SC.phase==='manual'?'</details>':'</div>');
@@ -2672,7 +2910,7 @@ function sampleImage(s){
     var cv = document.createElement('canvas'); cv.width = 600; cv.height = 800; var g = cv.getContext('2d');
     var bg = g.createLinearGradient(0,0,600,800); bg.addColorStop(0,'#2a2622'); bg.addColorStop(1,'#141210'); g.fillStyle = bg; g.fillRect(0,0,600,800);
     g.save(); g.translate(300,400); g.rotate(-0.035);
-    var c = s.card ? CARD[s.card] : CARD['LOB-002'], hue = typeHue(c);
+    var c = s.card ? CARD[s.card] : CARD['LOB-062'], hue = typeHue(c);
     var cg = g.createLinearGradient(-174,-254,174,254); cg.addColorStop(0,'hsl('+hue+',62%,46%)'); cg.addColorStop(1,'hsl('+(hue+40)+',50%,14%)');
     g.fillStyle = cg; roundRect(g,-174,-254,348,508,18); g.fill();
     g.fillStyle = 'rgba(8,9,10,.45)'; roundRect(g,-152,-232,304,52,10); g.fill();
@@ -2722,7 +2960,16 @@ function selfTest(){
   try{
     S = seed(); sweep();
     var M = matchesFor('mala');
-    ok(M.list.length===3, 'All’apertura MALA ha 3 scambi possibili (trovati '+M.list.length+')');
+    ok(M.list.length===4, 'All’apertura MALA ha 4 scambi (uno di carte Pokémon) possibili (trovati '+M.list.length+')');
+    var sara = M.list.filter(function(m){ return m.uid==='sara'; })[0];
+    ok(!!sara && sara.take.indexOf('BS-004')>=0 && sara.give.indexOf('BS-058')>=0, 'Scambio Pokémon con Sara: MALA riceve Charizard (BS-004) e dà Pikachu (BS-058)');
+    ok(normCode('LOB-EN005')==='LOB-005' && normCode('lob 5')==='LOB-005' && normCode('LOB-IT005')==='LOB-005', 'Codice Yu-Gi-Oh! letto con o senza lingua e zeri');
+    ok(normCode('BS 58')==='BS-058' && normCode('MEW-025')==='MEW-025', 'Codice Pokémon: sigla e numero');
+    ok(searchCards('pikachu').some(function(c){ return c.id==='BS-058'; }) && searchCards('Drago Bianco').some(function(c){ return c.id==='LOB-001'; }), 'Ricerca per nome inglese e italiano');
+    if(CATALOG.ygo.st==='done' && CATALOG.pkm.st==='done'){
+      ok(SETS.filter(function(s){return s.game==='ygo'}).length > 600 && SETS.filter(function(s){return s.game==='pkm'}).length > 150, 'Catalogo completo caricato: '+SETS.length+' espansioni, '+CARDS.length+' carte');
+      ok(SET.LOB.cards.length > 120 && CARD['LOB-121'].name==='Left Leg of the Forbidden One', 'LOB completa e con i numeri reali');
+    }
     ok(M.list[0] && M.list[0].uid==='luna', 'Il miglior abbinamento è Luna');
     ok(M.list[0].take.length===4 && M.list[0].give.length===2, 'Luna: ha 4 carte che MALA cerca, MALA ne ha 2 che Luna cerca');
     ok(owned('mala','MRD-071')===2 && wants('mala','LOB-005') && owned('luna','LOB-005')===2 && wants('luna','MRD-071'), 'Caso A/B: MALA 2× Kuriboh e cerca Dark Magician; Luna 2× Dark Magician e cerca Kuriboh');
@@ -2744,22 +2991,22 @@ function selfTest(){
     ok(owned('mala','MRD-071')===2 && owned('mala','LOB-005')===0, 'Dopo la sola conferma di MALA gli album non cambiano');
     confirmDelivery(p.id,'luna'); confirmDelivery(p.id,'luna');
     ok(p.status==='conclusa' && owned('mala','MRD-071')===1 && owned('mala','LOB-005')===1 && owned('luna','LOB-005')===1 && owned('luna','MRD-071')===1, 'Dopo entrambe le conferme: un solo aggiornamento degli album');
-    ok(!wants('mala','LOB-005') && !wants('luna','MRD-071'), 'Wishlist aggiornate dopo lo scambio');
+    ok(!wants('mala','LOB-005') && !wants('luna','MRD-071'), 'Carte cercate aggiornate dopo lo scambio');
     ok(S.res.filter(function(r){return r.pid===p.id}).length===0, 'Riserve liberate a scambio concluso');
     addReview(p.id,'mala',5,'Ok'); var rErr=''; try{ addReview(p.id,'mala',5,'Ancora'); }catch(e){ rErr=e.message; }
     ok(!!rErr, 'Una sola recensione per partecipante');
-    var q = createProposal('mala','dario',[{from:'mala',to:'dario',card:'SDK-004',qty:1},{from:'dario',to:'mala',card:'MRD-003',qty:1}],{method:'mano',place:'Cuneo'});
-    reviseProposal(q.id,'dario',[{from:'mala',to:'dario',card:'SDK-035',qty:1},{from:'dario',to:'mala',card:'MRD-138',qty:1}],{method:'spedizione',place:'Spedizione'});
+    var q = createProposal('mala','dario',[{from:'mala',to:'dario',card:'SDK-005',qty:1},{from:'dario',to:'mala',card:'MRD-003',qty:1}],{method:'mano',place:'Cuneo'});
+    reviseProposal(q.id,'dario',[{from:'mala',to:'dario',card:'SDK-033',qty:1},{from:'dario',to:'mala',card:'MRD-138',qty:1}],{method:'spedizione',place:'Spedizione'});
     ok(q.ver===2 && q.author==='dario' && q.to==='mala' && q.versions.length===1, 'Controproposta sostituisce la versione precedente');
     rejectProposal(q.id,'mala'); ok(q.status==='rifiutata', 'Rifiuto');
-    var z = createProposal('mala','giulia',[{from:'mala',to:'giulia',card:'SDK-002',qty:1},{from:'giulia',to:'mala',card:'LOB-119',qty:1}],{method:'spedizione',place:'Spedizione'});
+    var z = createProposal('mala','giulia',[{from:'mala',to:'giulia',card:'SDK-002',qty:1},{from:'giulia',to:'mala',card:'LOB-121',qty:1}],{method:'spedizione',place:'Spedizione'});
     acceptProposal(z.id,'giulia'); cancelProposal(z.id,'mala');
     ok(z.status==='annullata' && S.res.filter(function(r){return r.pid===z.id}).length===0, 'Annullamento libera le riserve');
-    var y = createProposal('mala','giulia',[{from:'mala',to:'giulia',card:'SDK-002',qty:1},{from:'giulia',to:'mala',card:'LOB-119',qty:1}],{method:'spedizione',place:'Spedizione'});
+    var y = createProposal('mala','giulia',[{from:'mala',to:'giulia',card:'SDK-002',qty:1},{from:'giulia',to:'mala',card:'LOB-121',qty:1}],{method:'spedizione',place:'Spedizione'});
     acceptProposal(y.id,'giulia'); disputeTrade(y.id,'giulia','Carta piegata'); confirmDelivery(y.id,'mala'); confirmDelivery(y.id,'giulia');
-    ok(y.status==='contestata' && owned('mala','LOB-119')===0, 'Contestazione sospende l’aggiornamento degli album');
+    ok(y.status==='contestata' && owned('mala','LOB-121')===0, 'Contestazione sospende l’aggiornamento degli album');
     resolveDispute(y.id,'giulia');
-    ok(y.status==='conclusa' && owned('mala','LOB-119')===1, 'Ritirata la segnalazione, lo scambio si conclude');
+    ok(y.status==='conclusa' && owned('mala','LOB-121')===1, 'Ritirata la segnalazione, lo scambio si conclude');
     S.users.mala.blocked.push('dario');
     ok(!matchesFor('mala').list.some(function(m){return m.uid==='dario'}), 'Profili bloccati esclusi dagli abbinamenti');
     /* Condizioni */
@@ -2777,7 +3024,7 @@ function selfTest(){
     /* Gradate e prezzi dichiarati */
     S = seed(); sweep();
     ok(availConds('luna','LOB-001').join()==='G-PSA-9' && priceOf('luna','LOB-001','G-PSA-9')===240, 'La PSA 9 di Luna è disponibile con il suo prezzo (240 €)');
-    var gp = createProposal('teo','luna',[{from:'teo',to:'luna',card:'MRD-129',qty:1},{from:'luna',to:'teo',card:'LOB-001',qty:1,gc:'G-PSA-9'}],{method:'mano',place:'Mondovì'});
+    var gp = createProposal('teo','luna',[{from:'teo',to:'luna',card:'MRD-143',qty:1},{from:'luna',to:'teo',card:'LOB-001',qty:1,gc:'G-PSA-9'}],{method:'mano',place:'Mondovì'});
     var gv = linesValue(gp.lines,'teo');
     ok(gv.take===240 && gp.lines[1].conds.join()==='G-PSA-9', 'Nel confronto conta il prezzo dichiarato della gradata');
     acceptProposal(gp.id,'luna'); confirmDelivery(gp.id,'teo'); confirmDelivery(gp.id,'luna');
@@ -2887,7 +3134,7 @@ function attachSheet(cid){
 function cardPickSheet(cid, preset){
   var u = S.me, convs = myConvs(u);
   openSheet('Invia una scheda carta',
-    '<form id="cp" data-f="card-send"><label class="field"><span>Carta</span><select class="inp" name="card" required>'+cardOptions(preset||'')+'</select></label>'+
+    '<form id="cp" data-f="card-send">'+cardPicker(preset||'')+
     (cid ? '<input type="hidden" name="conv" value="'+esc(cid)+'">' : '<label class="field"><span>A chi</span><select class="inp" name="to" required>'+Object.keys(S.users).filter(function(x){return x!==u && !isBlocked(u,x)}).map(function(x){return '<option value="'+x+'">'+esc(U(x).nick)+'</option>'}).join('')+'</select></label>')+'</form>',
     {foot:'<button class="btn" type="button" data-a="sheet-close">Annulla</button><button class="btn primary" type="submit" form="cp">Invia</button>'});
 }
@@ -2915,6 +3162,21 @@ function reviewSheet(pid){
 function guard(fn){ try{ return fn(); }catch(e){ toast(e.message,'bad'); return null; } }
 
 var A = {
+  'intro-hide': function(){ S.hideIntro = true; commit('Ok! Puoi sempre aggiungere o cercare carte dai pulsanti qui sotto.'); },
+  'find-open': function(el){
+    openSheet('Che carta cerchi?', '<form id="wf" data-f="wish-add"><p class="note" style="margin-bottom:12px">Scrivi il nome o il codice. La segniamo tra le carte che cerchi e ti avvisiamo quando qualcuno ce l’ha.</p>'+cardPicker(el && el.dataset ? el.dataset.c||'' : '')+'</form>',
+      {foot:'<button class="btn" type="button" data-a="sheet-close">Annulla</button><button class="btn primary" type="submit" form="wf">La cerco</button>'});
+    setTimeout(function(){ var q = $('#wf [data-in=cpk-q]'); if(q) q.focus(); }, 60);
+  },
+  'cpk-pick': cpkPick,
+  'set-picker': function(){ setPickerSheet(); },
+  'game': function(el){
+    S.game = el.getAttribute('data-g'); AF.set = 'ALL'; AF.q = ''; AF.rar = ''; save();
+    var list = $('#sp-list');
+    if(list){ list.innerHTML = setListHTML(($('#sp-q')||{}).value||''); $$('.gameseg button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-g')===S.game)); }); }
+    if(/^#\/album/.test(location.hash)) location.hash = '#/album/ALL'; else render();
+    loadGame(S.game).then(function(){ if(list && $('#sp-list')) $('#sp-list').innerHTML = setListHTML(($('#sp-q')||{}).value||''); render(); }, function(){});
+  },
   'sheet-close': function(){ closeSheet(); },
   'switcher': function(){ switcherSheet(); },
   'as': function(el){ switchTo(el.dataset.u, el.dataset.h); },
@@ -2928,7 +3190,7 @@ var A = {
   'safety': function(el, e){ if(e) e.preventDefault(); safetySheet(); },
   'csv-open': function(){ csvSheet(); },
   'csv-export': function(){ download('missing-album-'+me().nick+'.csv', exportCSV(S.me), 'text/csv;charset=utf-8'); },
-  'wish': function(el){ var c = el.dataset.c, w = me().wish, i = w.indexOf(c); if(i>=0) w.splice(i,1); else w.push(c); commit(i>=0?'Rimossa dalla wishlist.':'Aggiunta alla wishlist: la cerchiamo negli album degli altri.'); },
+  'wish': function(el){ var c = el.dataset.c, w = me().wish, i = w.indexOf(c); if(i>=0) w.splice(i,1); else w.push(c); commit(i>=0?'Tolta dalle carte che cerchi.':'Aggiunta alle carte che cerchi: la cerchiamo negli album degli altri.'); },
   'fav': function(el){ var c = el.dataset.c, f = me().favs, i = f.indexOf(c); if(i>=0) f.splice(i,1); else f.push(c); commit(i>=0?'Rimossa dalle preferite.':'Aggiunta alle preferite.'); },
   'inv-step': function(el){
     var it = me().inv.filter(function(i){return i.id===el.dataset.i})[0]; if(!it) return;
@@ -3009,7 +3271,7 @@ var A = {
   },
   'delete-account': function(){
     openSheet('Elimina account',
-      '<p>Online l’eliminazione cancella definitivamente profilo, album, wishlist, annunci e allegati. I messaggi inviati restano agli altri partecipanti come “Utente eliminato”; le recensioni restano anonime. Gli scambi in corso vengono annullati e le riserve liberate.</p><p class="note" style="margin-top:12px">Nella demo i profili sono condivisi in questa pagina: l’eliminazione ripristina i dati iniziali.</p>',
+      '<p>Online l’eliminazione cancella definitivamente profilo, album, carte cercate, annunci e allegati. I messaggi inviati restano agli altri partecipanti come “Utente eliminato”; le recensioni restano anonime. Gli scambi in corso vengono annullati e le riserve liberate.</p><p class="note" style="margin-top:12px">Nella demo i profili sono condivisi in questa pagina: l’eliminazione ripristina i dati iniziali.</p>',
       {foot:'<button class="btn" type="button" data-a="sheet-close">Annulla</button><button class="btn danger" type="button" data-a="reset">Elimina (demo: ripristina)</button>'});
   },
   'listing-new': function(){ listingSheet('cerco'); },
@@ -3048,11 +3310,17 @@ var A = {
   'sc-reset': function(){ stopCamera(); SC.phase='idle'; SC.img=null; SC.steps=[]; SC.cands=[]; SC.pick=null; SC.read=null; SC.err=''; render(); }
 };
 var F = {
+  'wish-add': function(f){
+    var c = f.card.value; if(!CARD[c]){ toast('Scrivi il nome della carta e toccala nell’elenco.','bad'); return; }
+    if(owned(S.me,c)){ toast('Ce l’hai già nell’album: la cerchiamo lo stesso per una seconda copia.','ok'); }
+    if(!wants(S.me,c)) me().wish.push(c);
+    closeSheet(true,true); commit('Te la cerchiamo: '+CARD[c].name+'. Ti avvisiamo quando qualcuno può scambiarla.');
+  },
   'topsearch': function(f){ SQ = f.q.value; nav('#/search?nofocus=1'); f.q.blur(); },
   'af-apply': function(f){ AF.st = (f.querySelector('[name=st]:checked')||{}).value||'all'; AF.rar=f.rar.value; AF.lang=f.lang.value; AF.cond=f.cond.value; AF.ed=f.ed.value; closeSheet(true,true); if(location.hash.indexOf('st=')>=0) nav('#/album/'+AF.set); else render(); },
   'add-copy': function(f){
     var c = f.card.value; if(!CARD[c]){ toast('Scegli una carta.','bad'); return; }
-    if(f.wishonly.checked){ if(!wants(S.me,c)) me().wish.push(c); closeSheet(true,true); commit(CARD[c].name+' aggiunta alla wishlist.'); return; }
+    if(f.wishonly.checked){ if(!wants(S.me,c)) me().wish.push(c); closeSheet(true,true); commit(CARD[c].name+' aggiunta alle carte che cerchi.'); return; }
     var q = Number(f.qty.value); if(!(q>=1 && q<=9999 && Math.floor(q)===q)){ toast('Quantità non valida (1–9999).','bad'); return; }
     var pr = parsePrice(f.price.value); if(pr.err){ toast('Prezzo non valido: scrivi un importo in euro, per esempio 12,50.','bad'); return; }
     addCopies(S.me, c, q, f.lang.value, f.ed.value, formCond(f), pr.v);
@@ -3134,13 +3402,15 @@ var F = {
     commit(msg,'ok',{label:ok.length&&f.trade.checked?'Vedi chi la cerca':'Apri scheda',fn:function(){ nav('#/card/'+c); }});
   },
   'sc-manual': function(f){
-    var q = f.q.value.trim(), cs = CARDS.filter(function(c){return matchesQuery(c,q)});
+    var q = f.q.value.trim(), cs = searchCards(q, {limit:6});
     stopCamera();
     if(!cs.length){ SC.phase='manual'; SC.cands=[]; SC.pick=null; SC.msg='Nessuna carta trovata per “'+q+'”. Controlla il codice (es. LOB-EN005) o scegli dall’elenco.'; SC.steps=[]; render(); return; }
-    SC.phase='result'; SC.cands = cs.slice(0,6).map(function(c){return {id:c.id,why:c.prints.length?'Ristampa: esiste anche in '+c.prints.join(', '):'Corrisponde alla ricerca'}}); SC.pick = cs[0].id; SC.read = {code:normCode(q)||'',name:'',lang:/-IT\d/i.test(q)?'IT':'EN'}; SC.steps=[{t:'Ricerca manuale: '+plural(cs.length,'risultato','risultati'),k:'done'}]; SC.img=null; render();
+    SC.phase='result'; SC.cands = cs.slice(0,6).map(function(c){return {id:c.id,why:printsOf(c).length?'Ristampa: esiste anche in '+printsOf(c).slice(0,4).join(', '):'Corrisponde alla ricerca'}}); SC.pick = cs[0].id; SC.read = {code:normCode(q)||'',name:'',lang:/-IT\d/i.test(q)?'IT':'EN'}; SC.steps=[{t:'Ricerca manuale: '+plural(cs.length,'risultato','risultati'),k:'done'}]; SC.img=null; render();
   }
 };
 var IN = {
+  'cpk-q': cpkSearch,
+  'sp-q': function(el){ var l = $('#sp-list'); if(l) l.innerHTML = setListHTML(el.value); },
   'wmin': function(el){ var x = me(), c = el.dataset.c; x.wmin = x.wmin || {}; if(el.value) x.wmin[c] = el.value; else delete x.wmin[c]; commit(el.value ? 'Accetti '+CARD[c].name+' solo in '+CONDS[el.value]+' o migliore.' : 'Accetti '+CARD[c].name+' in qualsiasi condizione.'); },
   'album-q': function(el){ AF.q = el.value; var b = $('#album-body'); if(b) b.innerHTML = albumBody(); },
   'chat-q': function(el){ chatQ = el.value; var l = $('#conv-list'); var r = parseRoute(); if(l) l.innerHTML = convListHTML(S.me, r.parts[1], chatQ); },
@@ -3202,9 +3472,19 @@ function boot(){
   window.addEventListener('pagehide', function(){ saveNow(); stopCamera(); });
   setInterval(function(){ var ae = document.activeElement; if(sheetState || (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))) return; var before = S.props.filter(function(p){return p.status==='inviata'}).length; sweep(); if(S.props.filter(function(p){return p.status==='inviata'}).length!==before) render(); }, 60000);
   if(!location.hash) try{ history.replaceState(null,'','#/home'); }catch(e){}
-  render();
+  startCatalog();
 }
 window.addEventListener('error', function(e){ if(window.toast && $('#toasts')) toast('Si è verificato un errore: '+(e.message||'sconosciuto')+'. I tuoi dati sono al sicuro; prova a ricaricare.','bad'); });
+/* Avvio: se la demo salvata usa carte del catalogo completo, prima lo carica; altrimenti mostra subito la pagina e lo carica dietro. */
+function startCatalog(){
+  if(unknownIds() && catalogOnline()){
+    $('#view').innerHTML = '<div class="empty"><h3>Carico il catalogo completo…</h3><p>Yu-Gi-Oh! e Pokémon: serve qualche secondo solo la prima volta.</p></div>';
+    loadAllGames().then(function(){ stubUnknown(); render(); });
+    return;
+  }
+  stubUnknown(); render();
+  if(catalogOnline()) loadAllGames().then(function(){ render(); var l = $('#sp-list'); if(l) l.innerHTML = setListHTML(($('#sp-q')||{}).value||''); });
+}
 try{ boot(); }
 catch(e){
   console.error(e);
