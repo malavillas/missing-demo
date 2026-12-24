@@ -338,6 +338,15 @@ th{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;lett
 .legend{display:grid;gap:8px;margin-top:6px}
 .lg-row{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--s2);border:1px solid var(--line)}
 .lg-row .cb{margin-top:2px;flex:none}
+.cb.gr{background:#f4d35e;color:#2b2200;min-width:44px}
+.pricehelp{margin:-4px 0 14px}.pricehelp .note{margin-bottom:8px}
+.conds .pr{margin-left:4px;color:var(--fg);font-weight:700}
+.kindseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 12px}
+.kindseg span{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--s2);font-weight:700;font-size:14px;cursor:pointer}
+.kindseg input:checked+span{background:var(--ac);color:var(--ac-ink);border-color:var(--ac)}
+.kindseg input:focus-visible+span{outline:2px solid var(--ac);outline-offset:2px}
+.condpick:has(input[name=kind][value=G]:checked) .cp-raw{display:none}
+.condpick:not(:has(input[name=kind][value=G]:checked)) .cp-g{display:none}
 .lg-row p{margin:2px 0 0;font-size:13px;color:var(--mut)}
 .cols2{display:grid;gap:16px}
 @media (min-width:900px){.cols2{grid-template-columns:1fr 1fr}}
@@ -397,7 +406,7 @@ th{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;lett
 .prop .pc ul{list-style:none;margin:8px 0 0;padding:0;font-size:13px}
 .prop .pc li{display:flex;gap:8px;align-items:center;margin-top:6px;min-width:0}
 .prop .pc li .cd{width:26px;flex:none}
-.prop .pc li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.prop .pc li span{min-width:0;overflow-wrap:anywhere;line-height:1.3}
 .prop .pm{font-size:13px;color:var(--mut);margin:10px 0 0}
 .prop .pa{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .prop .pa .btn{flex:1 1 auto}
@@ -565,6 +574,9 @@ var LANGS = {IT:'Italiano',EN:'Inglese',FR:'Francese',DE:'Tedesco',ES:'Spagnolo'
 var EDS = {'1E':'1ª Edizione','UNL':'Unlimited','LTD':'Limited'};
 var CONDS = {MT:'Mint',NM:'Near Mint',EX:'Excellent',GD:'Good',LP:'Light Played',PL:'Played',PO:'Poor'};
 var COND_ORDER = ['MT','NM','EX','GD','LP','PL','PO'];
+/* Carte gradate: la copia ha società e voto al posto della condizione (chiave G-PSA-9). */
+var GRADERS = {PSA:'PSA',BGS:'Beckett (BGS)',CGC:'CGC',AGS:'AGS',TAG:'TAG',GRAAD:'Graad',AIG:'AI Grading',ALTRA:'Altra società'};
+var GRADES = ['10','9.5','9','8.5','8','7.5','7','6.5','6','5.5','5','4.5','4','3.5','3','2.5','2','1.5','1'];
 var COND_INFO = {
   MT:'Perfetta, come appena uscita dalla bustina. Nessun segno, nemmeno sotto la luce.',
   NM:'Quasi perfetta. Al massimo un difetto minuscolo, visibile solo guardando da vicino.',
@@ -647,11 +659,11 @@ function seed(){
   var now = Date.now();
   var t = function(days, h, m){ var d = new Date(now - days*DAY); if(h!=null){ d.setHours(h, m||0, 0, 0); } return d.getTime(); };
   var n = 0, id = function(p){ n++; return p + n.toString(36) + Math.random().toString(36).slice(2,6); };
-  function inv(rows){ return rows.map(function(r){ return {id:id('i'),card:r[0],qty:r[1],lang:r[2]||'EN',ed:r[3]||'UNL',cond:r[4]||'NM'}; }); }
+  function inv(rows){ return rows.map(function(r){ var cond = r[4]||'NM'; return {id:id('i'),card:r[0],qty:r[1],lang:r[2]||'EN',ed:r[3]||'UNL',cond:cond,price:r.length>5 ? r[5] : demoPrice(r[0],cond)}; }); }
   var users = {
     mala:{id:'mala',nick:'MALA',color:'#C0FA62',bio:'Colleziono la LOB dal 2003. Scambio a mano a Mondovì il sabato pomeriggio.',zone:'Mondovì',showZone:true,games:['ygo','pkm'],pref:'mano',showInv:true,dmAll:true,
       priv:{first:'Mario',last:'Lanza',email:'mala@example.com'},
-      inv:inv([['LOB-001',1,'EN','UNL','LP'],['LOB-002',1,'EN','UNL','EX'],['LOB-006',1,'EN','1E','NM'],['LOB-006',1,'IT','UNL','EX'],['LOB-053',2,'EN','UNL','GD'],['LOB-120',1],['LOB-121',1],['LOB-122',1,'EN','UNL','EX'],
+      inv:inv([['LOB-001',1,'EN','UNL','LP'],['LOB-002',1,'EN','UNL','EX'],['LOB-006',1,'EN','1E','G-BGS-8.5',null],['LOB-006',1,'IT','UNL','EX'],['LOB-053',2,'EN','UNL','GD'],['LOB-120',1],['LOB-121',1],['LOB-122',1,'EN','UNL','EX'],
         ['MRD-018',1],['MRD-071',2,'EN','UNL','NM'],['MRD-121',1],['MRD-122',1],['MRD-123',1,'IT','UNL','EX'],['MRD-124',1,'EN','1E','EX'],['MRD-139',1],
         ['SDK-001',1,'EN','UNL','PL'],['SDK-002',3,'EN','UNL','EX'],['SDK-004',2,'EN','UNL','NM'],['SDK-005',1],['SDK-007',1],['SDK-018',1],['SDK-028',1],['SDK-034',1],['SDK-035',2,'IT','UNL','NM'],['SDK-036',1]]),
       cfg:{'LOB-053':{offer:0}},
@@ -659,9 +671,9 @@ function seed(){
       favs:['LOB-001','MRD-124'],blocked:[],muted:[]},
     luna:{id:'luna',nick:'Luna',color:'#c9b8ff',bio:'Deck Spellcaster e collezione LOB. Preferisco incontrarci in negozio o in piazza.',zone:'Mondovì',showZone:true,games:['ygo'],pref:'mano',showInv:true,dmAll:true,
       priv:{first:'Lucia',last:'Navarra',email:'luna@example.com'},
-      inv:inv([['LOB-005',1,'EN','UNL','NM'],['LOB-005',1,'EN','UNL','EX'],['LOB-007',2,'EN','UNL','EX'],['LOB-070',3,'EN','UNL','NM'],['MRD-065',2,'EN','UNL','NM'],
+      inv:inv([['LOB-001',1,'EN','1E','G-PSA-9',240],['LOB-005',1,'EN','UNL','NM'],['LOB-005',1,'EN','UNL','EX'],['LOB-007',2,'EN','UNL','EX'],['LOB-070',3,'EN','UNL','NM'],['MRD-065',2,'EN','UNL','NM'],
         ['LOB-001',1,'EN','UNL','GD'],['LOB-002',1],['MRD-003',1],['MRD-018',1],['SDK-002',1],['SDK-028',1],['SDK-036',1],['MRD-065',0]].filter(function(r){return r[1]>0})),
-      cfg:{},wish:['MRD-071','LOB-006','LOB-124'],favs:['LOB-005'],blocked:[],muted:[]},
+      cfg:{'LOB-001':{keep:'GD'}},wish:['MRD-071','LOB-006','LOB-124'],favs:['LOB-005'],blocked:[],muted:[]},
     dario:{id:'dario',nick:'Dario_Duel',color:'#8ec5ff',bio:'Gioco dal 2002, torneo locale a Cuneo ogni venerdì. Spedisco anche, sempre tracciato.',zone:'Cuneo',showZone:true,games:['ygo','mtg'],pref:'entrambi',showInv:true,dmAll:true,
       priv:{first:'Dario',last:'Bertone',email:'dario@example.com'},
       inv:inv([['MRD-003',2,'EN','UNL','NM'],['MRD-138',3,'EN','UNL','EX'],['LOB-006',1],['LOB-053',1],['MRD-071',1],['MRD-121',1],['MRD-129',1],['SDK-001',1],['SDK-018',1],['SDK-009',1]]),
@@ -680,7 +692,7 @@ function seed(){
       cfg:{},wish:['LOB-053','LOB-002'],favs:[],blocked:[],muted:[]}
   };
   var st = {v:1,me:'mala',created:now,users:users,convs:[],props:[],res:[],reviews:[],listings:[],reports:[],notifs:[],prices:[],
-    settings:{flaky:false,mod:false},seq:1000, access:demoAccess(), accessLog:[]};
+    settings:{flaky:false,mod:false},seq:1000, access:demoAccess(), accessLog:[], pricesV:1};
   function conv(a,b){ var c={id:'c-'+a+'-'+b,users:[a,b],msgs:[],read:{},created:now}; c.read[a]=0; c.read[b]=0; st.convs.push(c); return c; }
   function msg(c,from,ts,text,extra){ var m={id:id('m'),cid:id('k'),from:from,ts:ts,type:'text',text:text}; if(extra){ for(var k in extra) m[k]=extra[k]; } c.msgs.push(m); return m; }
   function sys(c,ts,text,by){ return msg(c,'sys',ts,text,{type:'system',by:by||null}); }
@@ -814,6 +826,7 @@ var S;
       if(!parsed || parsed.v!==1 || !parsed.users || !parsed.users.mala) throw new Error('formato');
       S = parsed;
       if(!S.access){ S.access = demoAccess(); S.accessLog = []; }
+      if(!S.pricesV){ Object.keys(S.users).forEach(function(k){ S.users[k].inv.forEach(function(i){ if(i.price===undefined) i.price = demoPrice(i.card,i.cond); }); }); S.pricesV = 1; }
     }catch(e){
       try{ localStorage.setItem(KEY+'-backup', raw); }catch(_){}
       Store.warn = 'I dati salvati non erano leggibili: ho caricato la demo iniziale. Una copia di sicurezza è rimasta nel browser.';
@@ -892,8 +905,11 @@ function offerable(u, c){
 }
 function avail(u, c, exceptPid){ return Math.max(0, offerable(u,c) - reservedQty(u,c,exceptPid)); }
 /* Condizioni: MT è la migliore, PO la peggiore. */
-function condRank(c){ var i = COND_ORDER.indexOf(c); return i<0 ? 3 : i; }
-function condOk(cond, min){ return !min || condRank(cond)<=condRank(min); }
+/* Le gradate contano come le copie migliori: l’ultima copia protetta è la gradata col voto più alto.
+   Tra le copie a disposizione invece si propongono prima le sciolte (pickOrder). */
+function condRank(c){ var g = gParse(c); if(g) return -Number(g.g); var i = COND_ORDER.indexOf(c); return i<0 ? 3 : i; }
+function pickOrder(a, b){ return (isG(a)?100:0)+condRank(a) - ((isG(b)?100:0)+condRank(b)); }
+function condOk(cond, min){ return !min || isG(cond) || condRank(cond)<=condRank(min); }
 /* Condizione minima che u accetta per c (solo per le carte in wishlist). */
 function wishMin(u, c){ var x=U(u); return (x && x.wmin && wants(u,c) && x.wmin[c]) || ''; }
 /* Condizioni delle copie che u mette a disposizione, dalla migliore alla peggiore.
@@ -905,6 +921,7 @@ function availConds(u, c, exceptPid){
   all.sort(function(a,b){ return condRank(a)-condRank(b); });
   var k = cfgOf(u,c);
   if(!k.allowLast){ var ki = k.keep ? all.indexOf(k.keep) : -1; all.splice(ki<0 ? 0 : ki, 1); }
+  all.sort(pickOrder);
   if(k.offer!=null && k.offer!=='' && !isNaN(k.offer)) all = all.slice(0, Math.max(0, Number(k.offer)));
   S.res.forEach(function(r){
     if(r.uid!==u || r.card!==c || r.pid===exceptPid) return;
@@ -914,40 +931,59 @@ function availConds(u, c, exceptPid){
 }
 /* Copie di c che from può dare a to, rispettando la condizione minima di to. */
 function availFor(from, c, to, exceptPid){ var m = wishMin(to,c); return availConds(from,c,exceptPid).filter(function(x){ return condOk(x,m); }); }
-function condList(conds){
-  var n = {}; conds.forEach(function(x){ n[x]=(n[x]||0)+1; });
-  return COND_ORDER.filter(function(x){return n[x]}).map(function(x){ return condBadge(x)+(n[x]>1?'<small>×'+n[x]+'</small>':''); }).join(' ');
+function condList(conds, u, c){
+  var n = {}, keys = [];
+  conds.forEach(function(x){ if(!n[x]){ n[x]=0; keys.push(x); } n[x]++; });
+  keys.sort(function(a,b){ return condRank(a)-condRank(b); });
+  return keys.map(function(x){ var p = u ? priceOf(u,c,x) : null; return condBadge(x)+(n[x]>1?'<small>×'+n[x]+'</small>':'')+(p!=null?'<small class="pr">'+eur(p)+'</small>':''); }).join(' ');
 }
-/* Valore indicativo.
-   Demo: valori di ESEMPIO ricavati dalla rarità, non prezzi reali.
-   Online: prezzo della stampa esatta da YGOPRODeck, in cache per 24 ore.
-   La condizione applica una stima (i prezzi di riferimento sono per copie Near Mint). */
-var COND_F = {MT:1.1,NM:1,EX:0.85,GD:0.7,LP:0.6,PL:0.45,PO:0.3};
-var RAR_BASE = {C:0.15,R:0.4,SR:1.2,UR:3.5,ScR:9};
-var VAL_NOTE = 'Valori di esempio, non reali. Online arrivano da YGOPRODeck (prezzo della stampa, con data) e tengono conto della condizione.';
-function baseValue(c){ var k = CARD[c]; if(!k) return 0; return Math.round(RAR_BASE[k.rar]*(0.6 + (hash(c)%120)/100)*100)/100; }
-function valueOf(c, cond){ return Math.round(baseValue(c)*(COND_F[cond]||1)*100)/100; }
+/* Gradate: chiave G-<società>-<voto>, per esempio G-PSA-9 o G-BGS-9.5. */
+function isG(k){ return /^G-/.test(k||''); }
+function gParse(k){ var m = /^G-([A-Z]+)-(\d{1,2}(?:\.5)?)$/.exec(k||''); return m ? {co:m[1], g:m[2]} : null; }
+function gLabel(k){ var g = gParse(k); if(!g) return k; return (g.co==='ALTRA' ? 'Gradata' : g.co==='GRAAD' ? 'Graad' : g.co)+' '+g.g.replace('.',','); }
+/* Nome della società come compare negli annunci (per la ricerca su eBay). */
+var GSEARCH = {GRAAD:'Graad', AIG:'AI Grading'};
+function condName(k){ var g = gParse(k); return g ? 'Gradata '+(GRADERS[g.co]||g.co)+', voto '+g.g.replace('.',',') : (CONDS[k]||k); }
+/* Prezzi: li dichiara chi possiede la carta, in euro per copia. Non c’è nessun valore automatico.
+   Demo: i prezzi dei profili di prova sono esempi inventati. */
+function demoPrice(c, cond){
+  /* costanti locali: la funzione serve già mentre si crea la demo iniziale */
+  var COND_F = {MT:1.1,NM:1,EX:0.85,GD:0.7,LP:0.6,PL:0.45,PO:0.3}, RAR_BASE = {C:0.15,R:0.4,SR:1.2,UR:3.5,ScR:9};
+  var k = CARD[c]; if(!k || hash(c+cond)%5===0) return null;
+  var v = RAR_BASE[k.rar]*(0.6 + (hash(c)%120)/100)*(COND_F[cond]||1)*(isG(cond)?12:1);
+  return v < 1 ? Math.round(v*20)/20 || 0.1 : Math.round(v*2)/2;
+}
+function priceOf(u, c, cond){
+  var x = U(u); if(!x) return null;
+  var it = x.inv.filter(function(i){ return i.card===c && i.cond===cond && i.price!=null; })[0];
+  return it ? it.price : null;
+}
 function eur(v){ return Number(v).toLocaleString('it-IT',{style:'currency',currency:'EUR'}); }
 function linesValue(lines, u){
-  var give = 0, take = 0;
+  var give = 0, take = 0, miss = 0;
   lines.forEach(function(l){
-    var cs = l.conds && l.conds.length===l.qty ? l.conds : availFor(l.from,l.card,l.to).slice(0,l.qty);
+    var cs = l.conds && l.conds.length===l.qty ? l.conds : lineConds(l).slice(0,l.qty);
     while(cs.length < l.qty) cs = cs.concat(['NM']);
-    var v = sum(cs.map(function(cd){ return valueOf(l.card,cd); }));
-    if(l.from===u) give += v; else take += v;
+    cs.forEach(function(cd){ var p = priceOf(l.from,l.card,cd); if(p==null){ miss++; return; } if(l.from===u) give += p; else take += p; });
   });
-  return {give:give, take:take};
+  return {give:give, take:take, miss:miss};
 }
-/* Barra di equilibrio: avvisa se una parte vale più di una volta e mezza l’altra. */
+/* Confronto tra i prezzi dichiarati. Se manca un prezzo il confronto è parziale e non dà giudizi. */
 function balanceHTML(lines, u, compact){
   if(!lines.length) return '';
-  var v = linesValue(lines,u), hi = Math.max(v.give,v.take), lo = Math.min(v.give,v.take), warn = '';
-  if(hi >= 1 && lo < hi/1.5) warn = v.take > v.give ? 'Ricevi molto più di quanto dai: l’altra persona potrebbe non accettare.' : 'Dai molto più di quanto ricevi: valuta se chiedere un’altra carta.';
+  var v = linesValue(lines,u), hi = Math.max(v.give,v.take), lo = Math.min(v.give,v.take), msg;
+  if(v.miss) msg = '<p class="vb-warn">'+plural(v.miss,'carta senza prezzo','carte senza prezzo')+': il confronto è parziale. Chiedete il prezzo in chat.</p>';
+  else if(hi > 0 && lo < hi/1.5) msg = '<p class="vb-warn">'+(v.take > v.give ? 'Ricevi molto più di quanto dai: l’altra persona potrebbe non accettare.' : 'Dai molto più di quanto ricevi: valuta se chiedere un’altra carta.')+'</p>';
+  else msg = '<p class="vb-ok">'+(v.give===v.take ? 'Stesso valore dichiarato.' : 'Valori vicini: lo scambio è equilibrato.')+'</p>';
   var pct = (v.give+v.take) ? Math.round(v.give/(v.give+v.take)*100) : 50;
-  return '<div class="valbar'+(compact?' compact':'')+'"><div class="vb-row"><span>Tu dai <b>~'+eur(v.give)+'</b></span><span>Tu ricevi <b>~'+eur(v.take)+'</b></span></div>'+
-    '<div class="vb" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'+
-    (warn ? '<p class="vb-warn">'+warn+'</p>' : '<p class="vb-ok">Valore equilibrato.</p>')+
-    (compact ? '<p class="vb-note">Valori indicativi di esempio</p>' : '<p class="vb-note">Valore indicativo, condizione inclusa. '+VAL_NOTE+'</p>')+'</div>';
+  return '<div class="valbar'+(compact?' compact':'')+'"><div class="vb-row"><span>Tu dai <b>'+eur(v.give)+'</b></span><span>Tu ricevi <b>'+eur(v.take)+'</b></span></div>'+
+    '<div class="vb" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'+msg+
+    '<p class="vb-note">'+(compact ? 'Prezzi dichiarati dai proprietari' : 'Prezzi dichiarati da chi possiede le carte, non verificati da MISSIN IT. Nella demo sono esempi.')+'</p></div>';
+}
+/* Vendite concluse su eBay: la ricerca la fa l’utente, MISSIN IT. prepara solo il link. */
+function ebayURL(dom, c, lang, cond){
+  var k = CARD[c], g = gParse(cond), q = k.name+' '+k.set+'-'+(lang||'EN')+k.num+(g && g.co!=='ALTRA' ? ' '+(GSEARCH[g.co]||g.co)+' '+g.g : '');
+  return 'https://www.ebay.'+dom+'/sch/i.html?_nkw='+encodeURIComponent(q)+'&LH_Sold=1&LH_Complete=1';
 }
 function dupes(u, c){ return Math.max(0, owned(u,c)-1); }
 function wants(u, c){ var x=U(u); return !!x && x.wish.indexOf(c)>=0; }
@@ -958,13 +994,13 @@ function setProgress(u, setId){
   var have = ids.filter(function(c){return owned(u,c)>0}).length;
   return {have:have,total:ids.length,missing:ids.length-have,
     dup: sum(ids.map(function(c){return dupes(u,c)})), av: sum(ids.map(function(c){return avail(u,c)})),
-    val: sum(U(u).inv.filter(function(i){return ids.indexOf(i.card)>=0}).map(function(i){return i.qty*valueOf(i.card,i.cond)})),
-    valAv: sum(ids.map(function(c){ return sum(availConds(u,c).map(function(cd){return valueOf(c,cd)})); }))};
+    val: sum(U(u).inv.filter(function(i){return ids.indexOf(i.card)>=0 && i.price!=null}).map(function(i){return i.qty*i.price})),
+    valAv: sum(ids.map(function(c){ return sum(availConds(u,c).map(function(cd){ return priceOf(u,c,cd)||0; })); }))};
 }
-function addCopies(u, c, qty, lang, ed, cond){
-  var x = U(u); lang=lang||'EN'; ed=ed||'UNL'; cond=cond||'NM';
+function addCopies(u, c, qty, lang, ed, cond, price){
+  var x = U(u); lang=lang||'EN'; ed=ed||'UNL'; cond=cond||'NM'; price = price==null ? null : price;
   var it = x.inv.filter(function(i){return i.card===c && i.lang===lang && i.ed===ed && i.cond===cond})[0];
-  if(it) it.qty += qty; else x.inv.push({id:uid('i'),card:c,qty:qty,lang:lang,ed:ed,cond:cond});
+  if(it){ it.qty += qty; if(price!=null) it.price = price; } else x.inv.push({id:uid('i'),card:c,qty:qty,lang:lang,ed:ed,cond:cond,price:price});
 }
 /* Rimuove qty copie scegliendo prima le varianti più numerose; restituisce le varianti tolte. */
 function takeCopies(u, c, qty, conds){
@@ -973,7 +1009,7 @@ function takeCopies(u, c, qty, conds){
     conds.forEach(function(cd){
       var it = x.inv.filter(function(i){return i.card===c && i.cond===cd && i.qty>0}).sort(function(a,b){return b.qty-a.qty})[0];
       if(!it) throw new Error('Copia '+cd+' non più presente');
-      it.qty--; out.push({qty:1,lang:it.lang,ed:it.ed,cond:it.cond});
+      it.qty--; out.push({qty:1,lang:it.lang,ed:it.ed,cond:it.cond,price:it.price});
     });
     x.inv = x.inv.filter(function(i){return i.qty>0});
     return out;
@@ -981,7 +1017,7 @@ function takeCopies(u, c, qty, conds){
   var items = x.inv.filter(function(i){return i.card===c}).sort(function(a,b){return b.qty-a.qty});
   for(var k=0;k<items.length && qty>0;k++){
     var t = Math.min(items[k].qty, qty); items[k].qty -= t; qty -= t;
-    out.push({qty:t,lang:items[k].lang,ed:items[k].ed,cond:items[k].cond});
+    out.push({qty:t,lang:items[k].lang,ed:items[k].ed,cond:items[k].cond,price:items[k].price});
   }
   x.inv = x.inv.filter(function(i){return i.qty>0});
   if(qty>0) throw new Error('Copie insufficienti');
@@ -1112,6 +1148,11 @@ function statusLabel(p, u){
   }
   return {t:p.status,k:''};
 }
+/* Una riga di proposta è per le copie sciolte di una carta oppure per una gradata precisa (l.gc, es. G-PSA-9). */
+function lineConds(l, exceptPid){ return availFor(l.from,l.card,l.to,exceptPid).filter(function(x){ return l.gc ? x===l.gc : !isG(x); }); }
+/* Chiave del compositore: g|t : carta [: gradata]. Se una carta ha solo gradate disponibili, si parte dalla gradata. */
+function lineKey(l, u){ var side = l.from===u ? 'g' : 't', gc = l.gc; if(!gc && !(l.conds && l.conds.length)){ var cs = availFor(l.from,l.card,l.to); if(!cs.some(function(x){return !isG(x)}) && cs.some(isG)) gc = cs.filter(isG)[0]; } return side+':'+l.card+(gc?':'+gc:''); }
+function keyLine(k, u, o, qty){ var p = k.split(':'), l = p[0]==='g' ? {from:u,to:o,card:p[1],qty:qty} : {from:o,to:u,card:p[1],qty:qty}; if(p[2]) l.gc = p[2]; return l; }
 function validateLines(lines, a, b, exceptPid){
   if(!lines.length) return 'Seleziona almeno una carta.';
   var give = lines.filter(function(l){return l.from===a}), take = lines.filter(function(l){return l.from===b});
@@ -1119,7 +1160,7 @@ function validateLines(lines, a, b, exceptPid){
   for(var i=0;i<lines.length;i++){
     var l = lines[i];
     if(!(l.qty>=1 && l.qty<=999 && Math.floor(l.qty)===l.qty)) return 'Quantità non valida.';
-    var ok = availFor(l.from,l.card,l.to,exceptPid);
+    var ok = lineConds(l, exceptPid);
     if(ok.length < l.qty){
       var mn = wishMin(l.to,l.card);
       return (l.from===a?'Hai':U(l.from).nick+' ha')+' solo '+ok.length+' '+CARD[l.card].name+' disponibili'+(mn?' in condizione '+mn+' o migliore (minimo richiesto da '+(l.to===a?'te':U(l.to).nick)+')':'')+'.';
@@ -1218,7 +1259,7 @@ function completeTrade(p){
   try{
     p.lines.forEach(function(l){
       var taken = takeCopies(l.from, l.card, l.qty, l.conds);
-      taken.forEach(function(t){ addCopies(l.to, l.card, t.qty, t.lang, t.ed, t.cond); });
+      taken.forEach(function(t){ addCopies(l.to, l.card, t.qty, t.lang, t.ed, t.cond, t.price); });
       var w = U(l.to).wish.indexOf(l.card); if(w>=0) U(l.to).wish.splice(w,1);
     });
   }catch(e){
@@ -1277,16 +1318,20 @@ function reputation(u){
 /* =========================================================================
    CSV: esportazione e importazione con anteprima
    ========================================================================= */
-var CSV_HEAD = ['gioco','codice','nome','lingua','edizione','condizione','quantita','copie_offerte','offri_ultima','wishlist','preferito'];
+var CSV_HEAD = ['gioco','codice','nome','lingua','edizione','condizione','quantita','copie_offerte','offri_ultima','wishlist','preferito','prezzo'];
+/* Condizione nel CSV: MT…PO per le sciolte, "PSA 9" o "BGS 9.5" per le gradate. */
+function csvCond(k){ var g = gParse(k); return g ? g.co+' '+g.g : k; }
+function parseCond(v){ v = String(v||'').trim().toUpperCase(); if(!v) return 'NM'; if(CONDS[v]) return v; v = v.replace(/^AI\s*GRADING\b/,'AIG'); var m = /^(PSA|BGS|CGC|AGS|TAG|GRAAD|AIG|ALTRA)\s*(\d{1,2}(?:[.,]5)?)$/.exec(v); if(m){ var g = m[2].replace(',','.'); if(GRADES.indexOf(g)>=0) return 'G-'+m[1]+'-'+g; } return null; }
+function parsePrice(v){ v = String(v==null?'':v).replace(/[\s€]/g,'').replace(',','.'); if(v==='') return {v:null}; var n = Number(v); if(!(n>0 && n<=100000)) return {err:true}; return {v:Math.round(n*100)/100}; }
 function csvCell(v){ v = String(v==null?'':v); return /[;"\n\r,]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
 function exportCSV(u){
   var x = U(u), rows = [CSV_HEAD.join(';')], done = {};
   x.inv.forEach(function(i){
     var k = cfgOf(u,i.card);
-    rows.push(['ygo',i.card,CARD[i.card].name,i.lang,i.ed,i.cond,i.qty, done[i.card]?'':(k.offer==null?'':k.offer), done[i.card]?'':(k.allowLast?'si':'no'), wants(u,i.card)?'si':'no', isFav(u,i.card)?'si':'no'].map(csvCell).join(';'));
+    rows.push(['ygo',i.card,CARD[i.card].name,i.lang,i.ed,csvCond(i.cond),i.qty, done[i.card]?'':(k.offer==null?'':k.offer), done[i.card]?'':(k.allowLast?'si':'no'), wants(u,i.card)?'si':'no', isFav(u,i.card)?'si':'no', i.price==null?'':String(i.price).replace('.',',')].map(csvCell).join(';'));
     done[i.card]=1;
   });
-  x.wish.forEach(function(c){ if(!owned(u,c)) rows.push(['ygo',c,CARD[c].name,'','','',0,'','','si',isFav(u,c)?'si':'no'].map(csvCell).join(';')); });
+  x.wish.forEach(function(c){ if(!owned(u,c)) rows.push(['ygo',c,CARD[c].name,'','','',0,'','','si',isFav(u,c)?'si':'no',''].map(csvCell).join(';')); });
   return '\ufeff' + rows.join('\r\n');
 }
 function parseCSVText(text){
@@ -1330,12 +1375,13 @@ function analyzeCSV(u, text){
     if(!code && !errs.length) errs.push('Carta non trovata nel catalogo ('+(g('codice')||g('nome')||'vuoto')+')');
     var lang = (g('lingua')||'EN').toUpperCase(); if(!LANGS[lang]) errs.push('Lingua non valida: '+lang);
     var ed = mapEd(g('edizione')); if(!ed) errs.push('Edizione non valida: '+g('edizione'));
-    var cond = (g('condizione')||'NM').toUpperCase(); if(!CONDS[cond]) errs.push('Condizione non valida: '+cond);
+    var cond = parseCond(g('condizione')); if(!cond) errs.push('Condizione non valida: '+g('condizione'));
+    var pr = parsePrice(g('prezzo')); if(pr.err) errs.push('Prezzo non valido: '+g('prezzo'));
     var qs = g('quantita'), qty = qs==='' ? 1 : Number(qs);
     if(!(qty>=0 && qty<=9999 && Math.floor(qty)===qty)) errs.push('Quantità non valida: '+qs);
     var offS = g('copie_offerte'), off = offS==='' ? null : Number(offS);
     if(off!=null && !(off>=0 && Math.floor(off)===off)) errs.push('Copie offerte non valide: '+offS);
-    var row = {line:line,code:code,name:code?CARD[code].name:(g('nome')||'—'),lang:lang,ed:ed,cond:cond,qty:qty,offer:off,allowLast:yes(g('offri_ultima')),wish:yes(g('wishlist')),fav:yes(g('preferito')),errs:errs,status:''};
+    var row = {line:line,code:code,name:code?CARD[code].name:(g('nome')||'—'),lang:lang,ed:ed,cond:cond,price:pr.v==null?null:pr.v,qty:qty,offer:off,allowLast:yes(g('offri_ultima')),wish:yes(g('wishlist')),fav:yes(g('preferito')),errs:errs,status:''};
     if(errs.length){ row.status='errore'; out.err++; }
     else {
       var key = code+'|'+lang+'|'+ed+'|'+cond;
@@ -1360,8 +1406,8 @@ function applyCSV(u, an, mode){
     if(r.status==='errore' || r.status==='duplicato nel file') return;
     if(r.qty>0){
       var ex = x.inv.filter(function(it){return it.card===r.code&&it.lang===r.lang&&it.ed===r.ed&&it.cond===r.cond})[0];
-      if(ex){ ex.qty = mode==='replace' ? Math.max(r.qty, 0) : ex.qty + r.qty; }
-      else x.inv.push({id:uid('i'),card:r.code,qty:r.qty,lang:r.lang,ed:r.ed,cond:r.cond});
+      if(ex){ ex.qty = mode==='replace' ? Math.max(r.qty, 0) : ex.qty + r.qty; if(r.price!=null) ex.price = r.price; }
+      else x.inv.push({id:uid('i'),card:r.code,qty:r.qty,lang:r.lang,ed:r.ed,cond:r.cond,price:r.price});
     }
     var k = x.cfg[r.code] || {};
     if(r.offer!=null) k.offer = r.offer;
@@ -1498,7 +1544,7 @@ function avatarHTML(u, size){ var x = U(u); if(!x) return ''; return '<span clas
 function stars(n){ var s=''; for(var i=1;i<=5;i++) s += i<=Math.round(n) ? '★' : '☆'; return '<span class="stars" aria-label="'+n.toFixed(1)+' su 5">'+s+'</span>'; }
 function thumbs(ids, max){ max = max||4; var h = ids.slice(0,max).map(function(c){return cardHTML(c,'sm xs')}).join(''); if(ids.length>max) h += '<span class="more">+'+(ids.length-max)+'</span>'; return '<div class="thumbs">'+h+'</div>'; }
 function names(ids, max){ max=max||3; var n = ids.slice(0,max).map(function(c){return CARD[c].name}); return esc(n.join(', ')) + (ids.length>max ? ' e altre '+(ids.length-max) : ''); }
-function condBadge(c){ return '<span class="cb c-'+esc(c)+'" title="'+esc(CONDS[c]||c)+'">'+esc(c)+'</span>'; }
+function condBadge(c){ return isG(c) ? '<span class="cb gr" title="'+esc(condName(c))+'">'+esc(gLabel(c))+'</span>' : '<span class="cb c-'+esc(c)+'" title="'+esc(CONDS[c]||c)+'">'+esc(c)+'</span>'; }
 function chip(t, k){ return '<span class="chip '+(k||'')+'">'+esc(t)+'</span>'; }
 function repLine(u){ var r = reputation(u); return r.n ? stars(r.avg)+' <small>'+r.avg.toFixed(1)+' · '+plural(r.n,'recensione','recensioni')+'</small>' : '<small>Nessuna recensione</small>'; }
 
@@ -1770,7 +1816,7 @@ function albumIds(){
     if(AF.st==='wish' && !wants(u,id)) return false;
     if(AF.st==='fav' && !isFav(u,id)) return false;
     if(AF.lang || AF.cond || AF.ed){
-      var items = me().inv.filter(function(i){return i.card===id && (!AF.lang||i.lang===AF.lang) && (!AF.cond||i.cond===AF.cond) && (!AF.ed||i.ed===AF.ed)});
+      var items = me().inv.filter(function(i){return i.card===id && (!AF.lang||i.lang===AF.lang) && (!AF.cond||(AF.cond==='G'?isG(i.cond):i.cond===AF.cond)) && (!AF.ed||i.ed===AF.ed)});
       if(!items.length) return false;
     }
     return true;
@@ -1812,14 +1858,14 @@ VIEWS.album = function(r){
   if(AF.st!=='all') chips.push(['st',ST_LABEL[AF.st]]);
   if(AF.rar) chips.push(['rar',RAR[AF.rar]]);
   if(AF.lang) chips.push(['lang',LANGS[AF.lang]]);
-  if(AF.cond) chips.push(['cond',CONDS[AF.cond]]);
+  if(AF.cond) chips.push(['cond',AF.cond==='G'?'Solo gradate':CONDS[AF.cond]]);
   if(AF.ed) chips.push(['ed',EDS[AF.ed]]);
   var title = AF.set==='ALL' ? 'Tutte le espansioni' : SET[AF.set].name;
   var h = '<p class="label">Album · Yu-Gi-Oh! TCG</p><h1 style="margin:8px 0 4px">'+esc(title)+'</h1>'+
     '<p class="note">'+(AF.set==='ALL'?'Selezione demo di 36 carte da 3 espansioni.':'Selezione demo di 12 carte · '+SET[AF.set].year+' · catalogo illustrativo')+'</p>'+
     '<nav class="seg set-tabs" aria-label="Espansioni">'+tabs+'</nav>'+
     '<div style="margin-top:16px"><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+pr.total+'" aria-valuenow="'+pr.have+'" aria-label="Completamento album"><i style="width:'+Math.round(pr.have/pr.total*100)+'%"></i></div>'+
-    '<div class="stats"><span><b>'+pr.have+' su '+pr.total+'</b> possedute</span><span><b>'+pr.missing+'</b> '+(pr.missing===1?'mancante':'mancanti')+'</span><span><b>'+pr.dup+'</b> '+(pr.dup===1?'doppione':'doppioni')+'</span><span><b>'+pr.av+'</b> '+(pr.av===1?'disponibile':'disponibili')+' per lo scambio</span><span><b>~'+eur(pr.val)+'</b> valore indicativo · <b>~'+eur(pr.valAv)+'</b> in scambio <small class="mut">(esempio)</small></span></div></div>'+
+    '<div class="stats"><span><b>'+pr.have+' su '+pr.total+'</b> possedute</span><span><b>'+pr.missing+'</b> '+(pr.missing===1?'mancante':'mancanti')+'</span><span><b>'+pr.dup+'</b> '+(pr.dup===1?'doppione':'doppioni')+'</span><span><b>'+pr.av+'</b> '+(pr.av===1?'disponibile':'disponibili')+' per lo scambio</span><span><b>'+eur(pr.val)+'</b> valore dichiarato · <b>'+eur(pr.valAv)+'</b> in scambio</span></div></div>'+
     '<div class="toolbar"><input class="inp" id="album-q" type="search" data-in="album-q" placeholder="Cerca per nome o codice, es. LOB-005" value="'+esc(AF.q)+'" aria-label="Cerca nell’album per nome o codice" autocomplete="off">'+
     '<button class="btn" data-a="af-open">'+ic('filter')+'Filtri'+(nF?' · '+nF:'')+'</button>'+
     '<div class="seg" role="group" aria-label="Vista"><button type="button" data-a="af-view" data-v="binder" aria-pressed="'+(AF.view==='binder')+'" aria-label="Vista raccoglitore">'+ic('grid','style="width:18px;height:18px"')+'</button><button type="button" data-a="af-view" data-v="list" aria-pressed="'+(AF.view==='list')+'" aria-label="Vista elenco">'+ic('list','style="width:18px;height:18px"')+'</button></div>'+
@@ -1836,7 +1882,7 @@ function filterSheet(){
     Object.keys(ST_LABEL).map(function(k){return '<label class="chip" style="min-height:40px;cursor:pointer"><input type="radio" name="st" value="'+k+'"'+(AF.st===k?' checked':'')+' style="accent-color:var(--ac)"> '+ST_LABEL[k]+'</label>'}).join('')+'</div></fieldset>'+
     '<label class="field"><span>Rarità</span><select class="inp" name="rar">'+opt(RAR,AF.rar,'Tutte le rarità')+'</select></label>'+
     '<label class="field"><span>Lingua delle copie</span><select class="inp" name="lang">'+opt(LANGS,AF.lang,'Tutte le lingue')+'</select></label>'+
-    '<label class="field"><span>Condizione delle copie</span><select class="inp" name="cond">'+opt(CONDS,AF.cond,'Tutte le condizioni')+'</select></label>'+
+    '<label class="field"><span>Condizione delle copie</span><select class="inp" name="cond">'+opt(CONDS,AF.cond,'Tutte le condizioni')+'<option value="G"'+(AF.cond==='G'?' selected':'')+'>Solo gradate</option></select></label>'+
     '<label class="field"><span>Edizione delle copie</span><select class="inp" name="ed">'+opt(EDS,AF.ed,'Tutte le edizioni')+'</select></label>'+
     '<p class="note">Lingua, condizione ed edizione filtrano le carte di cui possiedi almeno una copia con quelle caratteristiche.</p></form>',
     {foot:'<button class="btn" type="button" data-a="af-reset">Azzera</button><button class="btn primary" type="submit" form="af-form">Applica</button>'});
@@ -1845,20 +1891,32 @@ function cardOptions(sel){
   return SETS.map(function(s){ return '<optgroup label="'+esc(s.id+' · '+s.name)+'">'+s.cards.map(function(c){return '<option value="'+c+'"'+(sel===c?' selected':'')+'>'+c+' · '+esc(CARD[c].name)+'</option>'}).join('')+'</optgroup>'; }).join('');
 }
 /* Scelta della condizione a pulsanti, con la descrizione sotto: chi cerca la carta la vede prima di proporre. */
-function condPicker(cur){
-  cur = cur || 'NM';
-  return '<fieldset class="condpick"><legend>Condizione</legend><div class="cp-grid" role="radiogroup" aria-label="Condizione della carta">'+
-    COND_ORDER.map(function(k){ return '<label><input class="sr" type="radio" name="cond" value="'+k+'"'+(cur===k?' checked':'')+'><span class="cp c-'+k+'"><b>'+k+'</b><small>'+esc(CONDS[k])+'</small></span></label>'; }).join('')+
-    '</div><p class="cp-desc" aria-live="polite"><b>'+esc(CONDS[cur])+'.</b> '+esc(COND_INFO[cur])+'</p><details class="cp-legend"><summary class="link">Legenda completa</summary>'+legendRows()+'</details></fieldset>';
+function condPicker(cur, price){
+  var g = gParse(cur), raw = g ? 'NM' : (cur || 'NM');
+  var o = function(obj, sel){ return Object.keys(obj).map(function(k){ return '<option value="'+k+'"'+(sel===k?' selected':'')+'>'+esc(obj[k])+'</option>'; }).join(''); };
+  return '<fieldset class="condpick"><legend>Tipo di copia</legend>'+
+    '<div class="kindseg" role="radiogroup" aria-label="Tipo di copia"><label><input class="sr" type="radio" name="kind" value="R"'+(g?'':' checked')+'><span>Sciolta (raw)</span></label><label><input class="sr" type="radio" name="kind" value="G"'+(g?' checked':'')+'><span>Gradata</span></label></div>'+
+    '<div class="cp-raw"><div class="cp-grid" role="radiogroup" aria-label="Condizione della carta">'+
+    COND_ORDER.map(function(k){ return '<label><input class="sr" type="radio" name="cond" value="'+k+'"'+(raw===k?' checked':'')+'><span class="cp c-'+k+'"><b>'+k+'</b><small>'+esc(CONDS[k])+'</small></span></label>'; }).join('')+
+    '</div><p class="cp-desc" aria-live="polite"><b>'+esc(CONDS[raw])+'.</b> '+esc(COND_INFO[raw])+'</p><details class="cp-legend"><summary class="link">Legenda completa</summary>'+legendRows()+'</details></div>'+
+    '<div class="cp-g"><div class="cols2" style="gap:0 12px"><label class="field"><span>Società di gradazione</span><select class="inp" name="grader">'+o(GRADERS, g?g.co:'PSA')+'</select></label>'+
+    '<label class="field"><span>Voto</span><select class="inp" name="grade">'+GRADES.map(function(v){ return '<option value="'+v+'"'+((g?g.g:'10')===v?' selected':'')+'>'+v.replace('.',',')+'</option>'; }).join('')+'</select></label></div>'+
+    '<p class="note">La carta resta nella sua custodia: società e voto li vedono tutti al posto della condizione.</p></div></fieldset>';
 }
+function priceField(price){
+  return '<label class="field"><span>Il tuo prezzo per copia (€)</span><input class="inp" name="price" inputmode="decimal" maxlength="10" autocomplete="off" placeholder="Es. 25" value="'+(price!=null?String(price).replace('.',','):'')+'">'+
+    '<small>Lo decidi tu e lo vede chi cerca la carta. È facoltativo, ma senza prezzo il confronto negli scambi resta parziale.</small></label><div class="pricehelp"></div>';
+}
+/* Legge tipo, condizione o gradazione e prezzo da un modulo con condPicker. */
+function formCond(f){ var k = f.querySelector('[name=kind]:checked'); return k && k.value==='G' ? 'G-'+f.grader.value+'-'+f.grade.value : ((f.querySelector('[name=cond]:checked')||{}).value||'NM'); }
 function legendRows(){
   return '<div class="legend">'+COND_ORDER.map(function(k){ return '<div class="lg-row">'+condBadge(k)+'<div><b>'+esc(CONDS[k])+'</b><p>'+esc(COND_INFO[k])+'</p></div></div>'; }).join('')+'</div>';
 }
-function variantFields(lang, ed, cond){
+function variantFields(lang, ed, cond, price){
   var o = function(obj, cur){ return Object.keys(obj).map(function(k){return '<option value="'+k+'"'+(cur===k?' selected':'')+'>'+esc(obj[k])+'</option>'}).join(''); };
-  return condPicker(cond)+'<div class="cols2" style="gap:0 12px"><label class="field"><span>Lingua</span><select class="inp" name="lang">'+o(LANGS,lang||'EN')+'</select></label>'+
+  return condPicker(cond, price)+'<div class="cols2" style="gap:0 12px"><label class="field"><span>Lingua</span><select class="inp" name="lang">'+o(LANGS,lang||'EN')+'</select></label>'+
     '<label class="field"><span>Edizione</span><select class="inp" name="ed">'+o(EDS,ed||'UNL')+'</select></label>'+
-    '<label class="field"><span>Quantità</span><input class="inp" name="qty" type="number" min="1" max="9999" value="1" inputmode="numeric" required></label></div>';
+    '<label class="field"><span>Quantità</span><input class="inp" name="qty" type="number" min="1" max="9999" value="1" inputmode="numeric" required></label></div>'+priceField(price);
 }
 function condLegend(){
   openSheet('Legenda delle condizioni',
@@ -1896,8 +1954,9 @@ VIEWS.card = function(r){
   h += '<div class="sec"><h2>Le mie copie</h2><span class="mut">'+plural(o,'copia','copie')+'</span></div><div class="panel tight">';
   if(items.length){
     h += items.map(function(it){
-      return '<div class="variant"><div><b>'+esc(LANGS[it.lang])+' · '+esc(EDS[it.ed])+'</b><br>'+condBadge(it.cond)+' <small>'+esc(CONDS[it.cond])+'</small></div>'+
-        '<div class="row" style="gap:6px"><div class="stepper" role="group" aria-label="Quantità '+esc(LANGS[it.lang]+' '+CONDS[it.cond])+'"><button data-a="inv-step" data-i="'+it.id+'" data-d="-1" aria-label="Togli una copia">−</button><output>'+it.qty+'</output><button data-a="inv-step" data-i="'+it.id+'" data-d="1" aria-label="Aggiungi una copia">+</button></div>'+
+      return '<div class="variant"><div><b>'+esc(LANGS[it.lang])+' · '+esc(EDS[it.ed])+'</b><br>'+condBadge(it.cond)+' <small>'+esc(condName(it.cond))+'</small><br>'+
+        '<button class="link linkbtn" data-a="inv-price" data-i="'+it.id+'">'+(it.price!=null ? eur(it.price)+' a copia · modifica' : 'Aggiungi il tuo prezzo')+'</button></div>'+
+        '<div class="row" style="gap:6px"><div class="stepper" role="group" aria-label="Quantità '+esc(LANGS[it.lang]+' '+condName(it.cond))+'"><button data-a="inv-step" data-i="'+it.id+'" data-d="-1" aria-label="Togli una copia">−</button><output>'+it.qty+'</output><button data-a="inv-step" data-i="'+it.id+'" data-d="1" aria-label="Aggiungi una copia">+</button></div>'+
         '<button class="icon-btn" data-a="inv-del" data-i="'+it.id+'" aria-label="Rimuovi questa variante">'+ic('trash')+'</button></div></div>';
     }).join('');
   } else h += '<div class="empty" style="border:0;padding:16px"><h3>Non la possiedi</h3><p>'+(w?'È nella tua wishlist: la cerchiamo negli album degli altri.':'Aggiungila alla wishlist per trovarla negli scambi.')+'</p></div>';
@@ -1913,20 +1972,24 @@ VIEWS.card = function(r){
       '<label class="check"><input type="checkbox" name="allowLast"'+(k.allowLast?' checked':'')+'> <span><b>Offri anche l’ultima copia</b><br><small>Disattivato di base: l’ultima copia resta nel tuo album.</small></span></label>'+
       '<button class="btn" type="submit">Salva disponibilità</button></form></div>';
   }
-  /* Valore indicativo */
-  h += '<div class="sec"><h2>Valore indicativo</h2><span class="chip warn">Esempio</span></div><div class="panel">'+
-    '<p style="font-size:22px;font-weight:800">~'+eur(valueOf(id,'NM'))+' <small class="mut" style="font-size:14px;font-weight:600">in Near Mint</small></p>'+
-    '<div class="vtable">'+COND_ORDER.map(function(k){ return '<span'+(items.some(function(i){return i.cond===k})?' class="mine"':'')+'>'+condBadge(k)+' ~'+eur(valueOf(id,k))+'</span>'; }).join('')+'</div>'+
-    (items.length ? '<p class="note" style="margin-top:8px">Le tue copie valgono circa <b>'+eur(sum(items.map(function(i){return i.qty*valueOf(id,i.cond)})))+'</b> (evidenziate le condizioni che hai).</p>' : '')+
-    '<p class="note" style="margin-top:8px">'+VAL_NOTE+' Per il prezzo reale controlla Cardmarket.</p>';
-  h += '<div class="row wrap" style="margin-top:12px"><a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.cardmarket.com/it/YuGiOh/Products/Search?searchString='+encodeURIComponent(c.name)+'">'+ic('ext')+'Cerca su Cardmarket</a>'+
-    '<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.db.yugioh-card.com/yugiohdb/">'+ic('ext')+'Database ufficiale Konami</a></div><p class="note" style="margin-top:8px">I link esterni si aprono solo con connessione internet.</p></div>';
+  /* Prezzi: dichiarati dai proprietari, con i link alle vendite concluse */
+  var priced = items.filter(function(i){return i.price!=null}), mine = items.length ? items[0] : null;
+  var gr = []; items.forEach(function(i){ if(isG(i.cond) && gr.indexOf(i.cond)<0) gr.push(i.cond); });
+  h += '<div class="sec"><h2>Prezzi</h2></div><div class="panel">'+
+    (items.length ? '<p>Le tue copie: <b>'+eur(sum(priced.map(function(i){return i.qty*i.price})))+'</b>'+(priced.length<items.length ? ' <small class="mut">· '+plural(items.length-priced.length,'variante senza prezzo','varianti senza prezzo')+'</small>' : '')+'</p>' : '')+
+    '<p class="note" style="margin-top:6px">Il prezzo lo decide chi possiede la carta. Per farti un’idea guarda le vendite concluse su eBay: la ricerca è già compilata con codice e lingua'+(gr.length?' e, per le gradate, con società e voto':'')+'.</p>'+
+    '<div class="row wrap" style="margin-top:10px">'+
+    '<a class="btn sm" target="_blank" rel="noopener noreferrer" href="'+esc(ebayURL('it',id,mine?mine.lang:'EN'))+'">'+ic('ext')+'Venduti su eBay.it</a>'+
+    '<a class="btn sm" target="_blank" rel="noopener noreferrer" href="'+esc(ebayURL('com',id,mine?mine.lang:'EN'))+'">'+ic('ext')+'Venduti su eBay.com</a>'+
+    gr.map(function(k){ var it = items.filter(function(i){return i.cond===k})[0]; return '<a class="btn sm" target="_blank" rel="noopener noreferrer" href="'+esc(ebayURL('com',id,it.lang,k))+'">'+ic('ext')+'Venduti '+esc(gLabel(k))+'</a>'; }).join('')+
+    '<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.cardmarket.com/it/YuGiOh/Products/Search?searchString='+encodeURIComponent(c.name)+'">'+ic('ext')+'Cerca su Cardmarket</a></div>'+
+    '<p class="note" style="margin-top:8px">I link esterni si aprono solo con connessione internet.</p></div>';
   /* Persone */
   var others = Object.keys(S.users).filter(function(x){return x!==u && !isBlocked(u,x) && !U(x).suspended});
   var has = others.filter(function(x){return avail(x,id)>0}), myMin = wishMin(u,id);
   var want = others.filter(function(x){return wants(x,id)});
   h += '<div class="cols2"><div><div class="sec"><h2>Chi la offre</h2></div><div class="people">'+(has.length? has.map(function(x){
-      return '<div class="person">'+avatarHTML(x,'sm')+'<div class="grow"><a href="#/u/'+x+'"><b>'+esc(U(x).nick)+'</b></a><br><small>'+avail(x,id)+' disponibili'+(zoneOf(x)?' · '+esc(zoneOf(x)):'')+'</small><div class="conds">'+condList(availConds(x,id))+(myMin && !availFor(x,id,u).length?' <small class="warn-t">sotto il tuo minimo ('+myMin+')</small>':'')+'</div></div><button class="btn sm" data-a="dm" data-u="'+x+'" data-c="'+id+'">Scrivi</button>'+(myMin && !availFor(x,id,u).length?'':'<button class="btn sm primary" data-a="propose" data-u="'+x+'" data-take="'+id+'">Proponi</button>')+'</div>';
+      return '<div class="person">'+avatarHTML(x,'sm')+'<div class="grow"><a href="#/u/'+x+'"><b>'+esc(U(x).nick)+'</b></a><br><small>'+avail(x,id)+' disponibili'+(zoneOf(x)?' · '+esc(zoneOf(x)):'')+'</small><div class="conds">'+condList(availConds(x,id),x,id)+(myMin && !availFor(x,id,u).length?' <small class="warn-t">sotto il tuo minimo ('+myMin+')</small>':'')+'</div></div><button class="btn sm" data-a="dm" data-u="'+x+'" data-c="'+id+'">Scrivi</button>'+(myMin && !availFor(x,id,u).length?'':'<button class="btn sm primary" data-a="propose" data-u="'+x+'" data-take="'+id+'">Proponi</button>')+'</div>';
     }).join('') : '<div class="empty" style="padding:18px">Nessuno la offre adesso. <a class="link" href="#/community?new=cerco&c='+id+'">Pubblica un annuncio Cerco</a></div>')+'</div></div>'+
     '<div><div class="sec"><h2>Chi la cerca</h2></div><div class="people">'+(want.length? want.map(function(x){
       return '<div class="person">'+avatarHTML(x,'sm')+'<div class="grow"><a href="#/u/'+x+'"><b>'+esc(U(x).nick)+'</b></a><br><small>'+(zoneOf(x)?esc(zoneOf(x))+' · ':'')+esc(PREFS[U(x).pref])+'</small></div>'+(a?'<button class="btn sm primary" data-a="propose" data-u="'+x+'" data-give="'+id+'">Proponi</button>':'<button class="btn sm" data-a="dm" data-u="'+x+'" data-c="'+id+'">Scrivi</button>')+'</div>';
@@ -1934,18 +1997,22 @@ VIEWS.card = function(r){
   h += '</div></div>';
   return h;
 };
-function priceSheet(id){
-  var c = CARD[id];
-  openSheet('Annota un valore osservato',
-    '<form id="price-form" data-f="price-add" data-c="'+id+'"><p class="note" style="margin-bottom:14px">Registra un valore che hai visto tu, con la sua fonte. Resta visibile come dato inserito manualmente e non verificato.</p>'+
-    '<div class="cols2" style="gap:0 12px"><label class="field"><span>Importo in euro</span><input class="inp" name="eur" type="number" min="0.01" max="100000" step="0.01" inputmode="decimal" required></label>'+
-    '<label class="field"><span>Tipo</span><select class="inp" name="type"><option>Stima</option><option>Offerta</option><option>Vendita conclusa</option></select></label>'+
-    '<label class="field"><span>Fonte</span><input class="inp" name="source" maxlength="60" required placeholder="Es. negozio, fiera, sito"></label>'+
-    '<label class="field"><span>Data</span><input class="inp" name="date" type="date" required value="'+new Date().toISOString().slice(0,10)+'"></label>'+
-    '<label class="field"><span>Stampa</span><input class="inp" name="print" maxlength="20" value="'+c.set+'-EN'+c.num+'"></label></div>'+
-    variantFields().replace(/<label class="field"><span>Quantità[\s\S]*?<\/label>/,'').replace('<span>Edizione</span>','<span>Edizione</span>')+'</form>',
-    {foot:'<button class="btn" type="button" data-a="sheet-close">Annulla</button><button class="btn primary" type="submit" form="price-form">Salva valore</button>'});
+
+/* Riferimenti di prezzo dentro i moduli: vendite concluse su eBay (stessa lingua e, per le gradate, stessa società e voto) e Cardmarket.
+   Si aggiornano quando cambi carta, lingua, tipo o voto. */
+function fillPriceHelp(f){
+  var box = f && f.querySelector('.pricehelp'); if(!box) return;
+  var q = function(n){ var el = f.querySelector('[name="'+n+'"]'); return el ? el.value : ''; };
+  var id = q('card') || f.dataset.card, lang = q('lang') || f.dataset.lang || 'EN', k = f.querySelector('[name=kind]:checked');
+  var cond = k ? (k.value==='G' ? 'G-'+q('grader')+'-'+q('grade') : 'NM') : (f.dataset.cond || 'NM'), c = id && CARD[id];
+  if(!c){ box.innerHTML = '<p class="note">Scegli la carta: qui compaiono i link ai prezzi di vendita.</p>'; return; }
+  var a = function(href, t){ return '<a class="btn sm" target="_blank" rel="noopener noreferrer" href="'+esc(href)+'">'+ic('ext')+esc(t)+'</a>'; }, g = gParse(cond);
+  box.innerHTML = '<p class="note">Non sai quanto chiedere? Guarda quanto è stata venduta'+(g ? ' la stessa carta '+esc(gLabel(cond)) : ' la stessa carta')+' in '+esc((LANGS[lang]||lang).toLowerCase())+':</p>'+
+    '<div class="row wrap">'+a(ebayURL('it',id,lang,cond),'Venduti su eBay.it')+a(ebayURL('com',id,lang,cond),'Venduti su eBay.com')+
+    a('https://www.cardmarket.com/it/YuGiOh/Products/Search?searchString='+encodeURIComponent(c.name),'Cardmarket')+'</div>';
 }
+document.addEventListener('change', function(e){ var f = e.target.form; if(f && f.querySelector('.pricehelp')) fillPriceHelp(f); });
+new MutationObserver(function(){ Array.prototype.forEach.call(document.querySelectorAll('.pricehelp:empty'), function(b){ fillPriceHelp(b.closest('form')); }); }).observe(document.body || document.documentElement, {childList:true, subtree:true});
 
 /* =========================================================================
    SCAMBI: abbinamenti, proposte, storico
@@ -2009,15 +2076,17 @@ VIEWS.match = function(r){
   if(isBlocked(u,o)) return '<div class="empty"><h3>Profilo bloccato</h3><p>Non vedi abbinamenti con i profili bloccati.</p><a class="btn" href="#/u/'+o+'">Apri profilo</a></div>';
   var m = computeMatch(u,o);
   var key = u+'>'+o;
-  if(!MSEL[key]){ MSEL[key] = {}; m.lines.forEach(function(l){ MSEL[key][l.from===u?'g:'+l.card:'t:'+l.card] = 1; }); }
+  if(!MSEL[key]){ MSEL[key] = {}; m.lines.forEach(function(l){ MSEL[key][lineKey(l,u)] = 1; }); }
   var sel = MSEL[key];
   var allGive = CARDS.map(function(c){return c.id}).filter(function(c){return availFor(u,c,o).length>0});
   var allTake = CARDS.map(function(c){return c.id}).filter(function(c){return availFor(o,c,u).length>0});
   var pickRow = function(side, c, max, tag){
-    var k = side+':'+c, q = sel[k]||0, cs = side==='g' ? availFor(u,c,o) : availFor(o,c,u), mn = side==='g' ? wishMin(o,c) : wishMin(u,c);
-    max = cs.length;
-    return '<div class="pick'+(q?' on':'')+'">'+cardHTML(c,'sm xs')+'<div class="meta"><b>'+esc(CARD[c].name)+'</b><small class="mono">'+c+'</small> <small>· '+max+' disp.</small><div class="conds">'+condList(cs)+(mn?' <small>min. '+mn+'</small>':'')+'</div>'+(tag?'<span class="tag">'+tag+'</span>':'')+'</div>'+
-      '<div class="stepper" role="group" aria-label="Quantità '+esc(CARD[c].name)+'"><button data-a="msel" data-k="'+k+'" data-o="'+o+'" data-d="-1" aria-label="Meno"'+(q<=0?' disabled':'')+'>−</button><output>'+q+'</output><button data-a="msel" data-k="'+k+'" data-o="'+o+'" data-d="1" data-max="'+max+'" aria-label="Più"'+(q>=max?' disabled':'')+'>+</button></div></div>';
+    var all = side==='g' ? availFor(u,c,o) : availFor(o,c,u), mn = side==='g' ? wishMin(o,c) : wishMin(u,c);
+    return pickKeys(side, c, all).map(function(k){
+      var gc = k.split(':')[2], cs = all.filter(function(x){ return gc ? x===gc : !isG(x); }), q = sel[k]||0, mx = cs.length;
+      return '<div class="pick'+(q?' on':'')+'">'+cardHTML(c,'sm xs')+'<div class="meta"><b>'+esc(CARD[c].name)+'</b><small class="mono">'+c+'</small> <small>· '+mx+' disp.</small><div class="conds">'+condList(cs, side==='g'?u:o, c)+(mn && !gc?' <small>min. '+mn+'</small>':'')+'</div>'+(tag?'<span class="tag">'+tag+'</span>':'')+'</div>'+
+        '<div class="stepper" role="group" aria-label="Quantità '+esc(CARD[c].name+(gc?' '+gLabel(gc):''))+'"><button data-a="msel" data-k="'+k+'" data-o="'+o+'" data-d="-1" aria-label="Meno"'+(q<=0?' disabled':'')+'>−</button><output>'+q+'</output><button data-a="msel" data-k="'+k+'" data-o="'+o+'" data-d="1" data-max="'+mx+'" aria-label="Più"'+(q>=mx?' disabled':'')+'>+</button></div></div>';
+    }).join('');
   };
   var giveFirst = allGive.filter(function(c){return wants(o,c)}), giveRest = allGive.filter(function(c){return !wants(o,c)});
   var takeFirst = allTake.filter(function(c){return wants(u,c)}), takeRest = allTake.filter(function(c){return !wants(u,c)});
@@ -2043,18 +2112,22 @@ function openComposer(o, opt){
   opt = opt || {};
   var u = S.me, p = opt.pid ? propById(opt.pid) : null;
   var exceptPid = p ? p.id : null;
-  var d = {}; (opt.lines||[]).forEach(function(l){ d[(l.from===u?'g:':'t:')+l.card] = l.qty; });
+  var d = {}; (opt.lines||[]).forEach(function(l){ d[lineKey(l,u)] = l.qty; });
   var method = opt.method || (p ? p.method : (U(u).pref==='spedizione' || U(o).pref==='spedizione' ? 'spedizione' : 'mano'));
   var place = opt.place != null ? opt.place : (p ? p.place : (method==='mano' ? (zoneOf(o)||zoneOf(u)||'') : 'Spedizione tracciata'));
   var note = p ? p.note : '';
-  var giveIds = CARDS.map(function(c){return c.id}).filter(function(c){return availFor(u,c,o,exceptPid).length>0 || d['g:'+c]});
-  var takeIds = CARDS.map(function(c){return c.id}).filter(function(c){return availFor(o,c,u,exceptPid).length>0 || d['t:'+c]});
+  var giveIds = CARDS.map(function(c){return c.id}).filter(function(c){return availFor(u,c,o,exceptPid).length>0 || Object.keys(d).some(function(k){ return k.split(':')[0]==='g' && k.split(':')[1]===c; })});
+  var takeIds = CARDS.map(function(c){return c.id}).filter(function(c){return availFor(o,c,u,exceptPid).length>0 || Object.keys(d).some(function(k){ return k.split(':')[0]==='t' && k.split(':')[1]===c; })});
   giveIds.sort(function(a,b){return (wants(o,b)?1:0)-(wants(o,a)?1:0)}); takeIds.sort(function(a,b){return (wants(u,b)?1:0)-(wants(u,a)?1:0)});
   var title = opt.mode==='counter' ? 'Controproposta a '+U(o).nick : opt.mode==='edit' ? 'Modifica proposta' : 'Proposta a '+U(o).nick;
   function row(side, c){
-    var cs = side==='g' ? availFor(u,c,o,exceptPid) : availFor(o,c,u,exceptPid), max = cs.length, q = d[side+':'+c]||0, tag = side==='g' ? (wants(o,c)?'Cerca questa carta':'') : (wants(u,c)?'Nella tua wishlist':'');
-    return '<div class="pick'+(q?' on':'')+'" data-row="'+side+':'+c+'">'+cardHTML(c,'sm xs')+'<div class="meta"><b>'+esc(CARD[c].name)+'</b><small class="mono">'+c+'</small> <small>· '+max+' disp.</small><div class="conds">'+condList(cs)+'</div>'+(tag?'<span class="tag">'+tag+'</span>':'')+'</div>'+
-      '<div class="stepper"><button type="button" data-cs="'+side+':'+c+'" data-d="-1" aria-label="Meno '+esc(CARD[c].name)+'">−</button><output>'+q+'</output><button type="button" data-cs="'+side+':'+c+'" data-d="1" data-max="'+max+'" aria-label="Più '+esc(CARD[c].name)+'">+</button></div></div>';
+    var all = side==='g' ? availFor(u,c,o,exceptPid) : availFor(o,c,u,exceptPid), tag = side==='g' ? (wants(o,c)?'Cerca questa carta':'') : (wants(u,c)?'Nella tua wishlist':'');
+    var keys = pickKeys(side, c, all); Object.keys(d).forEach(function(k){ var p = k.split(':'); if(p[0]===side && p[1]===c && keys.indexOf(k)<0) keys.push(k); });
+    return keys.map(function(k){
+      var gc = k.split(':')[2], cs = all.filter(function(x){ return gc ? x===gc : !isG(x); }), max = cs.length, q = d[k]||0, nm = esc(CARD[c].name+(gc?' '+gLabel(gc):''));
+      return '<div class="pick'+(q?' on':'')+'" data-row="'+k+'">'+cardHTML(c,'sm xs')+'<div class="meta"><b>'+esc(CARD[c].name)+'</b><small class="mono">'+c+'</small> <small>· '+max+' disp.</small><div class="conds">'+condList(cs, side==='g'?u:o, c)+'</div>'+(tag?'<span class="tag">'+tag+'</span>':'')+'</div>'+
+        '<div class="stepper"><button type="button" data-cs="'+k+'" data-d="-1" aria-label="Meno '+nm+'">−</button><output>'+q+'</output><button type="button" data-cs="'+k+'" data-d="1" data-max="'+max+'" aria-label="Più '+nm+'">+</button></div></div>';
+    }).join('');
   }
   var body = (opt.mode==='counter' ? '<div class="notice info" style="margin-bottom:14px">La controproposta sostituisce la versione v'+p.ver+'. '+esc(U(o).nick)+' potrà accettarla, rifiutarla o rispondere a sua volta.</div>' : '')+
     '<form id="comp-form"><div class="cols2"><section><h3 style="margin-bottom:10px">Tu dai</h3>'+(giveIds.length?giveIds.map(function(c){return row('g',c)}).join(''):'<div class="near">Non hai copie disponibili.</div>')+'</section>'+
@@ -2071,7 +2144,7 @@ function openComposer(o, opt){
     mount:function(w){
       function summary(){
         var g = Object.keys(d).filter(function(k){return k[0]==='g' && d[k]}), t = Object.keys(d).filter(function(k){return k[0]==='t' && d[k]});
-        var lines = g.map(function(k){return {from:u,to:o,card:k.slice(2),qty:d[k]}}).concat(t.map(function(k){return {from:o,to:u,card:k.slice(2),qty:d[k]}}));
+        var lines = g.concat(t).map(function(k){ return keyLine(k,u,o,d[k]); });
         $('#comp-sum',w).innerHTML = '<b>Riepilogo</b><p class="mut" style="margin-top:4px">Tu dai '+plural(sum(g.map(function(k){return d[k]})),'carta','carte')+' · Tu ricevi '+plural(sum(t.map(function(k){return d[k]})),'carta','carte')+'</p>'+valueCompare(lines);
         return lines;
       }
@@ -2109,6 +2182,8 @@ function openComposer(o, opt){
       };
     }});
 }
+/* Righe del compositore per una carta: una per le copie sciolte e una per ogni gradata disponibile. */
+function pickKeys(side, c, cs){ var keys = []; if(cs.some(function(x){return !isG(x)})) keys.push(side+':'+c); cs.forEach(function(x){ if(isG(x) && keys.indexOf(side+':'+c+':'+x)<0) keys.push(side+':'+c+':'+x); }); return keys; }
 function valueCompare(lines){ return balanceHTML(lines, S.me); }
 
 /* =========================================================================
@@ -2215,7 +2290,7 @@ function propHTML(m, u, c){
     return '<div class="prop old" data-pid="'+p.id+'"><small>'+esc(U(author).nick)+' · Proposta v'+m.ver+' · <b>sostituita dalla v'+p.ver+'</b>'+(v?' · '+v.lines.length+' righe':'')+'</small></div>';
   }
   var s = statusLabel(p,u), give = linesFrom(p,u), take = linesTo(p,u);
-  var li = function(ls){ return '<ul>'+ls.map(function(l){return '<li>'+cardHTML(l.card,'sm xs')+'<span>'+(l.qty>1?l.qty+'× ':'')+esc(CARD[l.card].name)+(l.conds?' '+condList(l.conds):'')+'</span></li>'}).join('')+'</ul>'; };
+  var li = function(ls){ return '<ul>'+ls.map(function(l){return '<li>'+cardHTML(l.card,'sm xs')+'<span>'+(l.qty>1?l.qty+'× ':'')+esc(CARD[l.card].name)+(l.conds?' '+condList(l.conds,l.from,l.card):'')+'</span></li>'}).join('')+'</ul>'; };
   var acts = [];
   var B = function(a, label, cls){ return '<button class="btn sm '+(cls||'')+'" data-a="'+a+'" data-pid="'+p.id+'">'+label+'</button>'; };
   if(p.status==='inviata'){
@@ -2552,8 +2627,8 @@ VIEWS.scan = function(){
     var pick = SC.pick;
     h += (SC.phase==='manual' ? '<details class="panel" style="margin-top:12px"><summary class="link" style="min-height:40px;display:flex;align-items:center;cursor:pointer">Oppure scegli la carta dall’elenco</summary>' : '<div class="panel" style="margin-top:12px"><h3>Conferma e salva</h3>')+
       '<form data-f="sc-save" style="margin-top:12px"><label class="field"><span>Carta</span><select class="inp" name="card" required><option value="">Scegli…</option>'+cardOptions(pick||'')+'</select></label>'+variantFields(SC.read&&SC.read.lang||'EN','UNL','NM')+
-      '<p class="note" style="margin:-4px 0 12px">Edizione e condizione non si deducono in modo affidabile da una foto: controllale tu.</p>'+
-      '<label class="check"><input type="checkbox" name="trade" checked> <span><b>Disponibile per lo scambio</b><br><small>Chi la cerca la vede nel tuo profilo, con la condizione che hai scelto.</small></span></label>'+
+      '<p class="note" style="margin:-4px 0 12px">Lo scanner riconosce codice e nome. Edizione, condizione o gradazione e prezzo li scegli tu.</p>'+
+      '<label class="check"><input type="checkbox" name="trade" checked> <span><b>Disponibile per lo scambio</b><br><small>Chi la cerca la vede nel tuo profilo, con condizione o gradazione e prezzo.</small></span></label>'+
       '<div class="row wrap"><button class="btn primary" type="submit">Salva nel profilo</button><button class="btn" type="button" data-a="sc-reset">Scansiona un’altra</button></div></form>'+(SC.phase==='manual'?'</details>':'</div>');
   }
   /* Inserimento manuale: compare solo se lo scanner non trova il codice (sopra) o se la fotocamera non è disponibile. */
@@ -2699,6 +2774,18 @@ function selfTest(){
     var nc = CARDS.filter(function(x){return owned('mala',x.id)===0})[0].id;
     addCopies('mala',nc,1,'EN','UNL','PL'); addCopies('mala',nc,1,'EN','UNL','LP'); S.users.mala.cfg[nc] = {keep:'PL'};
     ok(availConds('mala',nc).join()==='LP', 'Copia scansionata disponibile, quella che avevi resta protetta');
+    /* Gradate e prezzi dichiarati */
+    S = seed(); sweep();
+    ok(availConds('luna','LOB-001').join()==='G-PSA-9' && priceOf('luna','LOB-001','G-PSA-9')===240, 'La PSA 9 di Luna è disponibile con il suo prezzo (240 €)');
+    var gp = createProposal('teo','luna',[{from:'teo',to:'luna',card:'MRD-129',qty:1},{from:'luna',to:'teo',card:'LOB-001',qty:1,gc:'G-PSA-9'}],{method:'mano',place:'Mondovì'});
+    var gv = linesValue(gp.lines,'teo');
+    ok(gv.take===240 && gp.lines[1].conds.join()==='G-PSA-9', 'Nel confronto conta il prezzo dichiarato della gradata');
+    acceptProposal(gp.id,'luna'); confirmDelivery(gp.id,'teo'); confirmDelivery(gp.id,'luna');
+    ok(S.users.teo.inv.some(function(i){return i.card==='LOB-001' && i.cond==='G-PSA-9' && i.price===240}), 'La gradata arriva a chi la riceve con società, voto e prezzo');
+    S.users.luna.inv.forEach(function(i){ if(i.card==='LOB-005') i.price = null; });
+    ok(linesValue([{from:'luna',to:'mala',card:'LOB-005',qty:1}],'mala').miss===1 && /parziale/.test(balanceHTML([{from:'mala',to:'luna',card:'MRD-071',qty:1},{from:'luna',to:'mala',card:'LOB-005',qty:1}],'mala')), 'Senza prezzo il confronto è parziale e non dà giudizi');
+    ok(parseCond('psa 9')==='G-PSA-9' && parseCond('BGS 9,5')==='G-BGS-9.5' && parseCond('ex')==='EX' && parseCond('PSA 11')===null && parsePrice('12,50').v===12.5 && parsePrice('-3').err, 'CSV: gradate e prezzi letti correttamente');
+    S = seed(); sweep();
     var an = analyzeCSV('mala', testCSV(400));
     ok(an.rows.length===400 && an.ok===400, 'CSV di prova: 400 righe valide');
     var t0 = performance.now(); applyCSV('mala', an, 'add'); var ms = performance.now()-t0;
@@ -2713,9 +2800,9 @@ function selfTest(){
   window.__selftest = {pass:pass,total:out.length,out:out};
 }
 /* Testi legali generati da un'unica fonte (vedi docs/PRIVACY-E-COOKIE.md). Da far rivedere a un legale. */
-var LEGAL_PRIVACY = [["Chi tratta i tuoi dati", "<p>I dati sono trattati da {TITOLARI}, {CITTA}, che gestiscono insieme MISSIN IT. come <b>contitolari del trattamento</b> (art. 26 del Regolamento UE 2016/679, “GDPR”). Hanno un accordo interno che stabilisce chi fa cosa; il contenuto essenziale è disponibile su richiesta.</p><p>Per qualsiasi domanda o richiesta sulla privacy scrivi a <b>{EMAIL}</b>. Puoi rivolgerti a uno qualsiasi dei contitolari: la richiesta vale per tutti.</p>"], ["A chi è rivolto il servizio", "<p>MISSIN IT. è un servizio gratuito per lo scambio di carte collezionabili tra privati, <b>accessibile solo su invito</b> ai membri della community. È riservato a chi ha <b>almeno {ETA} anni</b>.</p>"], ["Quali dati trattiamo", "<ul><li><b>Registrazione:</b> nome, cognome, email, nickname, password (salvata solo in forma cifrata irreversibile, nessuno può leggerla), il messaggio “Chi sei?” per l’approvazione, la dichiarazione di età, la data di iscrizione e, se approvato, chi ti ha approvato e quando.</li><li><b>Profilo (facoltativo):</b> bio, zona e provincia, preferenza di consegna, colore dell’avatar, impostazioni di visibilità.</li><li><b>Collezione:</b> carte possedute e cercate, lingua, edizione, condizione, disponibilità allo scambio, annunci Cerco/Offro.</li><li><b>Scambi:</b> proposte, accordi, conferme di consegna, eventuali contestazioni e recensioni.</li><li><b>Chat:</b> messaggi e foto che invii. Le foto vengono ricodificate dal server, che elimina i metadati (EXIF, compresa la posizione GPS).</li><li><b>Scanner:</b> la foto della carta viene letta <b>solo sul tuo dispositivo</b>; al server arriva solo il testo riconosciuto (nome e codice della carta), mai la foto.</li><li><b>Moderazione:</b> segnalazioni che fai o che ti riguardano, con motivo e azioni prese dai moderatori.</li><li><b>Dati tecnici:</b> il cookie di sessione (vedi la cookie policy); contatori contro gli abusi, che usano l’IP e l’email solo in forma cifrata (hash) e vengono cancellati dopo 24 ore; registri degli errori del server; i registri di accesso tenuti dal fornitore di hosting.</li></ul><p>Non chiediamo e non vogliamo dati particolari (salute, opinioni politiche, ecc.), telefono, indirizzo o dati di pagamento: non scriverli nel profilo o negli annunci.</p>"], ["Perché li trattiamo e su quale base", "<ul><li><b>Fornirti il servizio</b> (account, album, abbinamenti, chat, proposte, recensioni, email di servizio come conferma, reset password e approvazione): esecuzione del contratto, cioè delle <a class=\"link\" href=\"#/termini\">condizioni d’uso</a> che accetti iscrivendoti (art. 6.1.b GDPR).</li><li><b>Approvare le iscrizioni e mantenere la community chiusa, proteggere gli utenti, prevenire abusi e truffe, gestire segnalazioni e contestazioni:</b> legittimo interesse dei contitolari e degli utenti a un ambiente sicuro (art. 6.1.f GDPR).</li><li><b>Rispettare obblighi di legge</b> o richieste delle autorità: art. 6.1.c GDPR.</li></ul><p><b>Non facciamo</b> pubblicità, profilazione a fini commerciali, vendita o cessione di dati. Gli abbinamenti tra album sono calcolati in automatico ma sono solo suggerimenti: non producono decisioni con effetti giuridici su di te.</p><p>I dati di registrazione sono necessari per creare l’account; quelli del profilo sono facoltativi.</p>"], ["Chi può vedere i tuoi dati", "<ul><li><b>Gli altri membri:</b> nickname, avatar, bio, recensioni, annunci; la zona solo se scegli di mostrarla; l’album solo se lo rendi visibile.</li><li><b>Chi scrive con te:</b> i messaggi e le foto della vostra conversazione.</li><li><b>I moderatori</b> (i contitolari): i dati delle richieste di accesso; dei contenuti segnalati vedono solo l’elemento segnalato (per esempio il singolo messaggio), non le intere conversazioni.</li><li><b>Nome, cognome ed email</b> non vengono mai mostrati agli altri utenti.</li></ul>"], ["Fornitori e destinatari", "<ul><li><b>Hosting, database e posta elettronica:</b> {HOSTING}, che tratta i dati per nostro conto come responsabile del trattamento (art. 28 GDPR).</li><li>Eventuali consulenti tecnici o legali, solo se necessario e con obbligo di riservatezza; autorità pubbliche quando la legge lo richiede.</li><li><b>Valore indicativo delle carte:</b> il server chiede a YGOPRODeck (db.ygoprodeck.com) solo il nome della carta. Nessun tuo dato viene inviato.</li><li><b>Link esterni</b> (Cardmarket, database Konami): si aprono solo se li tocchi e quei siti applicano le proprie informative.</li></ul><p>I dati sono conservati su server nell’Unione europea. Non li trasferiamo fuori dall’UE.</p>"], ["Per quanto tempo li conserviamo", "<ul><li><b>Account:</b> finché resta attivo. Quando lo elimini, nome, cognome, email, profilo, collezione, annunci, notifiche e foto vengono cancellati subito; il nickname viene sostituito. I messaggi già inviati restano visibili all’altra persona come “Utente eliminato”, perché fanno parte anche della sua conversazione.</li><li><b>Richiesta di accesso rifiutata:</b> cancellata subito.</li><li><b>Link di conferma e di reset:</b> scadono dopo 48 ore (conferma) e 1 ora (password) e vengono cancellati periodicamente.</li><li><b>Contatori contro gli abusi:</b> 24 ore.</li><li><b>Sessione:</b> fino all’uscita o alla chiusura del browser; sul server al massimo 14 giorni.</li><li><b>Segnalazioni e contestazioni:</b> per il tempo necessario a gestirle e a difendere i diritti degli utenti o dei contitolari in caso di controversia.</li><li><b>Registri tecnici e copie di sicurezza:</b> per il tempo necessario a risolvere problemi e garantire la sicurezza, poi cancellati periodicamente.</li></ul>"], ["I tuoi diritti", "<p>Puoi chiedere in ogni momento <b>accesso, rettifica, cancellazione, limitazione</b> e <b>portabilità</b> dei tuoi dati, e <b>opporti</b> ai trattamenti basati sul legittimo interesse (artt. 15-22 GDPR).</p><p>Molte cose le fai da solo: dal profilo puoi modificare i tuoi dati, <b>scaricare tutti i tuoi dati</b> in un file e <b>eliminare l’account</b>. Per il resto scrivi a {EMAIL}: rispondiamo entro un mese.</p><p>Se ritieni che il trattamento violi la legge puoi presentare reclamo al <b>Garante per la protezione dei dati personali</b> (garanteprivacy.it).</p>"], ["Minori", "<p>Il servizio è riservato a chi ha almeno {ETA} anni: sotto questa età il consenso spetta ai genitori (art. 2-quinquies del Codice privacy). Se scopriamo che un account appartiene a una persona più giovane, lo cancelliamo. Ai ragazzi tra {ETA} e 18 anni consigliamo di parlarne con un genitore, soprattutto prima di incontrare qualcuno per uno scambio.</p>"], ["Sicurezza", "<p>Usiamo connessione cifrata (HTTPS), password salvate solo in forma cifrata, cookie protetti, foto senza metadati, accesso al pannello di moderazione solo per i moderatori e limiti contro i tentativi ripetuti. In caso di violazione dei dati che possa creare rischi per te, avvisiamo il Garante entro 72 ore e, se il rischio è elevato, anche te.</p>"], ["Modifiche", "<p>Se cambiamo questa informativa aggiorniamo la data qui sotto; per modifiche importanti ti avvisiamo nell’app.</p>"]];
+var LEGAL_PRIVACY = [["Chi tratta i tuoi dati", "<p>I dati sono trattati da {TITOLARI}, {CITTA}, che gestiscono insieme MISSIN IT. come <b>contitolari del trattamento</b> (art. 26 del Regolamento UE 2016/679, “GDPR”). Hanno un accordo interno che stabilisce chi fa cosa; il contenuto essenziale è disponibile su richiesta.</p><p>Per qualsiasi domanda o richiesta sulla privacy scrivi a <b>{EMAIL}</b>. Puoi rivolgerti a uno qualsiasi dei contitolari: la richiesta vale per tutti.</p>"], ["A chi è rivolto il servizio", "<p>MISSIN IT. è un servizio gratuito per lo scambio di carte collezionabili tra privati, <b>accessibile solo su invito</b> ai membri della community. È riservato a chi ha <b>almeno {ETA} anni</b>.</p>"], ["Quali dati trattiamo", "<ul><li><b>Registrazione:</b> nome, cognome, email, nickname, password (salvata solo in forma cifrata irreversibile, nessuno può leggerla), il messaggio “Chi sei?” per l’approvazione, la dichiarazione di età, la data di iscrizione e, se approvato, chi ti ha approvato e quando.</li><li><b>Profilo (facoltativo):</b> bio, zona e provincia, preferenza di consegna, colore dell’avatar, impostazioni di visibilità.</li><li><b>Collezione:</b> carte possedute e cercate, lingua, edizione, condizione, disponibilità allo scambio, annunci Cerco/Offro.</li><li><b>Scambi:</b> proposte, accordi, conferme di consegna, eventuali contestazioni e recensioni.</li><li><b>Chat:</b> messaggi e foto che invii. Le foto vengono ricodificate dal server, che elimina i metadati (EXIF, compresa la posizione GPS).</li><li><b>Scanner:</b> la foto della carta viene letta <b>solo sul tuo dispositivo</b>; al server arriva solo il testo riconosciuto (nome e codice della carta), mai la foto.</li><li><b>Moderazione:</b> segnalazioni che fai o che ti riguardano, con motivo e azioni prese dai moderatori.</li><li><b>Dati tecnici:</b> il cookie di sessione (vedi la cookie policy); contatori contro gli abusi, che usano l’IP e l’email solo in forma cifrata (hash) e vengono cancellati dopo 24 ore; registri degli errori del server; i registri di accesso tenuti dal fornitore di hosting.</li></ul><p>Non chiediamo e non vogliamo dati particolari (salute, opinioni politiche, ecc.), telefono, indirizzo o dati di pagamento: non scriverli nel profilo o negli annunci.</p>"], ["Perché li trattiamo e su quale base", "<ul><li><b>Fornirti il servizio</b> (account, album, abbinamenti, chat, proposte, recensioni, email di servizio come conferma, reset password e approvazione): esecuzione del contratto, cioè delle <a class=\"link\" href=\"#/termini\">condizioni d’uso</a> che accetti iscrivendoti (art. 6.1.b GDPR).</li><li><b>Approvare le iscrizioni e mantenere la community chiusa, proteggere gli utenti, prevenire abusi e truffe, gestire segnalazioni e contestazioni:</b> legittimo interesse dei contitolari e degli utenti a un ambiente sicuro (art. 6.1.f GDPR).</li><li><b>Rispettare obblighi di legge</b> o richieste delle autorità: art. 6.1.c GDPR.</li></ul><p><b>Non facciamo</b> pubblicità, profilazione a fini commerciali, vendita o cessione di dati. Gli abbinamenti tra album sono calcolati in automatico ma sono solo suggerimenti: non producono decisioni con effetti giuridici su di te.</p><p>I dati di registrazione sono necessari per creare l’account; quelli del profilo sono facoltativi.</p>"], ["Chi può vedere i tuoi dati", "<ul><li><b>Gli altri membri:</b> nickname, avatar, bio, recensioni, annunci; la zona solo se scegli di mostrarla; l’album solo se lo rendi visibile.</li><li><b>Chi scrive con te:</b> i messaggi e le foto della vostra conversazione.</li><li><b>I moderatori</b> (i contitolari): i dati delle richieste di accesso; dei contenuti segnalati vedono solo l’elemento segnalato (per esempio il singolo messaggio), non le intere conversazioni.</li><li><b>Nome, cognome ed email</b> non vengono mai mostrati agli altri utenti.</li></ul>"], ["Fornitori e destinatari", "<ul><li><b>Hosting, database e posta elettronica:</b> {HOSTING}, che tratta i dati per nostro conto come responsabile del trattamento (art. 28 GDPR).</li><li>Eventuali consulenti tecnici o legali, solo se necessario e con obbligo di riservatezza; autorità pubbliche quando la legge lo richiede.</li><li><b>Link esterni</b> (eBay, Cardmarket, database Konami): si aprono solo se li tocchi e quei siti applicano le proprie informative.</li></ul><p>I dati sono conservati su server nell’Unione europea. Non li trasferiamo fuori dall’UE.</p>"], ["Per quanto tempo li conserviamo", "<ul><li><b>Account:</b> finché resta attivo. Quando lo elimini, nome, cognome, email, profilo, collezione, annunci, notifiche e foto vengono cancellati subito; il nickname viene sostituito. I messaggi già inviati restano visibili all’altra persona come “Utente eliminato”, perché fanno parte anche della sua conversazione.</li><li><b>Richiesta di accesso rifiutata:</b> cancellata subito.</li><li><b>Link di conferma e di reset:</b> scadono dopo 48 ore (conferma) e 1 ora (password) e vengono cancellati periodicamente.</li><li><b>Contatori contro gli abusi:</b> 24 ore.</li><li><b>Sessione:</b> fino all’uscita o alla chiusura del browser; sul server al massimo 14 giorni.</li><li><b>Segnalazioni e contestazioni:</b> per il tempo necessario a gestirle e a difendere i diritti degli utenti o dei contitolari in caso di controversia.</li><li><b>Registri tecnici e copie di sicurezza:</b> per il tempo necessario a risolvere problemi e garantire la sicurezza, poi cancellati periodicamente.</li></ul>"], ["I tuoi diritti", "<p>Puoi chiedere in ogni momento <b>accesso, rettifica, cancellazione, limitazione</b> e <b>portabilità</b> dei tuoi dati, e <b>opporti</b> ai trattamenti basati sul legittimo interesse (artt. 15-22 GDPR).</p><p>Molte cose le fai da solo: dal profilo puoi modificare i tuoi dati, <b>scaricare tutti i tuoi dati</b> in un file e <b>eliminare l’account</b>. Per il resto scrivi a {EMAIL}: rispondiamo entro un mese.</p><p>Se ritieni che il trattamento violi la legge puoi presentare reclamo al <b>Garante per la protezione dei dati personali</b> (garanteprivacy.it).</p>"], ["Minori", "<p>Il servizio è riservato a chi ha almeno {ETA} anni: sotto questa età il consenso spetta ai genitori (art. 2-quinquies del Codice privacy). Se scopriamo che un account appartiene a una persona più giovane, lo cancelliamo. Ai ragazzi tra {ETA} e 18 anni consigliamo di parlarne con un genitore, soprattutto prima di incontrare qualcuno per uno scambio.</p>"], ["Sicurezza", "<p>Usiamo connessione cifrata (HTTPS), password salvate solo in forma cifrata, cookie protetti, foto senza metadati, accesso al pannello di moderazione solo per i moderatori e limiti contro i tentativi ripetuti. In caso di violazione dei dati che possa creare rischi per te, avvisiamo il Garante entro 72 ore e, se il rischio è elevato, anche te.</p>"], ["Modifiche", "<p>Se cambiamo questa informativa aggiorniamo la data qui sotto; per modifiche importanti ti avvisiamo nell’app.</p>"]];
 var LEGAL_COOKIE = [["Cosa usiamo", "<p>MISSIN IT. usa <b>un solo cookie, tecnico</b>:</p><ul><li><b>missing_sid</b> · cookie di sessione del nostro sito. Serve a tenerti collegato e a proteggere i moduli da invii falsificati. Dura fino all’uscita o alla chiusura del browser; non è leggibile dagli script della pagina (HttpOnly), viaggia solo su connessione cifrata (Secure) e non viene inviato ad altri siti (SameSite=Lax).</li></ul><p>Inoltre, <b>solo se usi lo scanner</b>, il browser salva nella propria memoria (IndexedDB) il modello per leggere il testo delle carte (circa 3 MB), per non doverlo scaricare ogni volta. Non contiene dati personali.</p>"], ["Cosa NON usiamo", "<p>Nessun cookie di analisi o statistica, di pubblicità, di profilazione o di terze parti. Nessun pulsante o pixel di social network. Caratteri e librerie sono serviti dal nostro sito, senza contattare altri servizi.</p>"], ["Serve il tuo consenso?", "<p>No. I cookie e gli strumenti strettamente necessari a fornire il servizio che chiedi non richiedono consenso (art. 122 del Codice privacy e Linee guida del Garante sui cookie del 10 giugno 2021). Per questo non mostriamo un banner.</p>"], ["Siti esterni", "<p>Se apri un link esterno (per esempio Cardmarket o il database Konami), quei siti possono usare i propri cookie secondo le loro informative.</p>"], ["Come gestirli", "<p>Puoi cancellare cookie e dati dei siti dalle impostazioni del browser. Se blocchi il cookie di sessione non potrai accedere al tuo account; se cancelli i dati dello scanner, il modello verrà riscaricato al prossimo uso.</p>"], ["Contatti", "<p>Per domande scrivi a {EMAIL}. Le informazioni complete sul trattamento dei dati sono nell’informativa privacy.</p>"]];
-var LEGAL_TERMS = [["1. Cosa è MISSIN IT.", "<p>MISSIN IT. è un servizio <b>gratuito</b>, gestito da {TITOLARI} (“noi”), che permette ai membri di una community di tenere l’album delle proprie carte collezionabili, trovare chi ha le carte che cercano e accordarsi per <b>scambiarle tra privati</b>.</p><p>MISSIN IT. <b>non vende carte, non incassa pagamenti, non applica commissioni e non partecipa agli scambi</b>: mette solo in contatto i membri. Iscrivendoti accetti queste condizioni; il trattamento dei dati è descritto nell’informativa privacy.</p>"], ["2. Chi può iscriversi", "<ul><li>Il servizio è <b>accessibile solo su invito</b>: ogni richiesta viene approvata o rifiutata dai moderatori, a loro giudizio.</li><li>Devi avere <b>almeno {ETA} anni</b>. Se sei minorenne, ti chiediamo di usare il servizio con la consapevolezza di un genitore.</li><li>Un solo account per persona, con dati veri. L’account è personale: non cederlo e custodisci la password. Sei responsabile di ciò che avviene con il tuo account.</li><li>Non diffondere pubblicamente il codice della community.</li></ul>"], ["3. Gli scambi sono tra voi", "<ul><li>Ogni scambio è un accordo <b>solo tra i due membri</b> che lo concludono. Noi non siamo parte dell’accordo e non garantiamo autenticità, condizione, valore o consegna delle carte.</li><li>Chi offre una carta deve descriverla in modo onesto, compresa la condizione (Mint, Near Mint, …). Controlla le carte prima di consegnare le tue.</li><li>Il <b>valore indicativo</b> mostrato nell’app è una stima automatica da fonti esterne, non un prezzo né una perizia.</li><li>Consegna a mano o spedizione si concordano tra voi e sono a vostro rischio: segui i consigli per scambiare in sicurezza.</li><li>Se qualcosa va storto puoi aprire una contestazione o segnalare l’utente: i moderatori possono intervenire sugli account, ma non rimborsano né sostituiscono carte.</li></ul>"], ["4. Regole di comportamento", "<p>Usando MISSIN IT. ti impegni a <b>non</b>:</p><ul><li>offrire o scambiare carte <b>false, contraffatte o rubate</b>, o descrivere una carta in modo ingannevole;</li><li>usare il servizio per <b>vendere</b> o per un’attività commerciale o professionale, o chiedere soldi agli altri membri;</li><li>insultare, minacciare, molestare o discriminare; inviare contenuti violenti, sessuali, illegali o spam;</li><li>avere comportamenti inappropriati verso i minori;</li><li>pubblicare dati personali di altre persone (telefono, indirizzo, foto) senza il loro consenso;</li><li>creare account falsi, fingerti un’altra persona, aggirare un blocco o una sospensione;</li><li>usare programmi automatici per copiare dati o sovraccaricare il servizio, o cercare di accedere ad aree non tue.</li></ul>"], ["5. I tuoi contenuti", "<p>Sei responsabile di ciò che pubblichi (profilo, annunci, messaggi, foto, recensioni) e devi averne il diritto. Ci concedi, gratuitamente e solo per far funzionare il servizio, il permesso di conservarli e mostrarli agli altri membri secondo le tue impostazioni. Il permesso termina quando li cancelli o elimini l’account, salvo i messaggi già inviati, che restano nella conversazione dell’altra persona.</p>"], ["6. Segnalazioni e moderazione", "<ul><li>Puoi segnalare utenti, messaggi, annunci e scambi con il pulsante <b>Segnala</b>, o scrivendo a {EMAIL}. Lo stesso indirizzo è il punto di contatto per le autorità, in italiano.</li><li>I moderatori esaminano le segnalazioni con attenzione e in modo imparziale. Possono rimuovere contenuti, sospendere o chiudere account, in proporzione alla gravità; nei casi gravi anche subito.</li><li>Se interveniamo su un tuo contenuto o account ti comunichiamo il motivo, salvo quando la legge lo impedisce. Puoi chiedere un riesame scrivendo a {EMAIL}.</li><li>I reati possono essere segnalati alle autorità.</li></ul>"], ["7. Marchi e immagini", "<p>MISSIN IT. è un servizio indipendente, <b>non affiliato né approvato da Konami</b>. Yu-Gi-Oh! e i nomi delle carte appartengono ai rispettivi titolari e sono usati solo per identificare le carte. Le illustrazioni dell’app sono generate; le immagini ufficiali non sono incluse. Nome, logo e codice di MISSIN IT. appartengono ai gestori.</p>"], ["8. Disponibilità e responsabilità", "<p>Il servizio è gratuito e viene offerto così com’è: facciamo il possibile perché funzioni bene, ma possono esserci interruzioni, errori o perdite di dati. Non rispondiamo dei comportamenti dei membri né degli scambi tra loro. Restano salvi i casi di dolo o colpa grave e i diritti che la legge non consente di limitare.</p>"], ["9. Durata, chiusura e modifiche", "<ul><li>Puoi eliminare il tuo account quando vuoi dal profilo.</li><li>Possiamo chiudere il servizio avvisando almeno 30 giorni prima, così puoi scaricare i tuoi dati, salvo motivi urgenti.</li><li>Se cambiamo queste condizioni ti avvisiamo nell’app prima che valgano. Se non le accetti puoi eliminare l’account.</li></ul>"], ["10. Legge applicabile e contatti", "<p>Si applica la legge italiana. Per qualsiasi domanda scrivi a {EMAIL}.</p>"]];
+var LEGAL_TERMS = [["1. Cosa è MISSIN IT.", "<p>MISSIN IT. è un servizio <b>gratuito</b>, gestito da {TITOLARI} (“noi”), che permette ai membri di una community di tenere l’album delle proprie carte collezionabili, trovare chi ha le carte che cercano e accordarsi per <b>scambiarle tra privati</b>.</p><p>MISSIN IT. <b>non vende carte, non incassa pagamenti, non applica commissioni e non partecipa agli scambi</b>: mette solo in contatto i membri. Iscrivendoti accetti queste condizioni; il trattamento dei dati è descritto nell’informativa privacy.</p>"], ["2. Chi può iscriversi", "<ul><li>Il servizio è <b>accessibile solo su invito</b>: ogni richiesta viene approvata o rifiutata dai moderatori, a loro giudizio.</li><li>Devi avere <b>almeno {ETA} anni</b>. Se sei minorenne, ti chiediamo di usare il servizio con la consapevolezza di un genitore.</li><li>Un solo account per persona, con dati veri. L’account è personale: non cederlo e custodisci la password. Sei responsabile di ciò che avviene con il tuo account.</li><li>Non diffondere pubblicamente il codice della community.</li></ul>"], ["3. Gli scambi sono tra voi", "<ul><li>Ogni scambio è un accordo <b>solo tra i due membri</b> che lo concludono. Noi non siamo parte dell’accordo e non garantiamo autenticità, condizione, valore o consegna delle carte.</li><li>Chi offre una carta deve descriverla in modo onesto, compresa la condizione (Mint, Near Mint, …). Controlla le carte prima di consegnare le tue.</li><li>I <b>prezzi</b> e le <b>gradazioni</b> (società e voto) li inserisce chi possiede la carta. Noi non li controlliamo e non garantiamo che siano corretti: prima di accettare verificate in chat, anche con foto.</li><li>Consegna a mano o spedizione si concordano tra voi e sono a vostro rischio: segui i consigli per scambiare in sicurezza.</li><li>Se qualcosa va storto puoi aprire una contestazione o segnalare l’utente: i moderatori possono intervenire sugli account, ma non rimborsano né sostituiscono carte.</li></ul>"], ["4. Regole di comportamento", "<p>Usando MISSIN IT. ti impegni a <b>non</b>:</p><ul><li>offrire o scambiare carte <b>false, contraffatte o rubate</b>, o descrivere una carta in modo ingannevole;</li><li>usare il servizio per <b>vendere</b> o per un’attività commerciale o professionale, o chiedere soldi agli altri membri;</li><li>insultare, minacciare, molestare o discriminare; inviare contenuti violenti, sessuali, illegali o spam;</li><li>avere comportamenti inappropriati verso i minori;</li><li>pubblicare dati personali di altre persone (telefono, indirizzo, foto) senza il loro consenso;</li><li>creare account falsi, fingerti un’altra persona, aggirare un blocco o una sospensione;</li><li>usare programmi automatici per copiare dati o sovraccaricare il servizio, o cercare di accedere ad aree non tue.</li></ul>"], ["5. I tuoi contenuti", "<p>Sei responsabile di ciò che pubblichi (profilo, annunci, messaggi, foto, recensioni) e devi averne il diritto. Ci concedi, gratuitamente e solo per far funzionare il servizio, il permesso di conservarli e mostrarli agli altri membri secondo le tue impostazioni. Il permesso termina quando li cancelli o elimini l’account, salvo i messaggi già inviati, che restano nella conversazione dell’altra persona.</p>"], ["6. Segnalazioni e moderazione", "<ul><li>Puoi segnalare utenti, messaggi, annunci e scambi con il pulsante <b>Segnala</b>, o scrivendo a {EMAIL}. Lo stesso indirizzo è il punto di contatto per le autorità, in italiano.</li><li>I moderatori esaminano le segnalazioni con attenzione e in modo imparziale. Possono rimuovere contenuti, sospendere o chiudere account, in proporzione alla gravità; nei casi gravi anche subito.</li><li>Se interveniamo su un tuo contenuto o account ti comunichiamo il motivo, salvo quando la legge lo impedisce. Puoi chiedere un riesame scrivendo a {EMAIL}.</li><li>I reati possono essere segnalati alle autorità.</li></ul>"], ["7. Marchi e immagini", "<p>MISSIN IT. è un servizio indipendente, <b>non affiliato né approvato da Konami</b>. Yu-Gi-Oh! e i nomi delle carte appartengono ai rispettivi titolari e sono usati solo per identificare le carte. Le illustrazioni dell’app sono generate; le immagini ufficiali non sono incluse. Nome, logo e codice di MISSIN IT. appartengono ai gestori.</p>"], ["8. Disponibilità e responsabilità", "<p>Il servizio è gratuito e viene offerto così com’è: facciamo il possibile perché funzioni bene, ma possono esserci interruzioni, errori o perdite di dati. Non rispondiamo dei comportamenti dei membri né degli scambi tra loro. Restano salvi i casi di dolo o colpa grave e i diritti che la legge non consente di limitare.</p>"], ["9. Durata, chiusura e modifiche", "<ul><li>Puoi eliminare il tuo account quando vuoi dal profilo.</li><li>Possiamo chiudere il servizio avvisando almeno 30 giorni prima, così puoi scaricare i tuoi dati, salvo motivi urgenti.</li><li>Se cambiamo queste condizioni ti avvisiamo nell’app prima che valgano. Se non le accetti puoi eliminare l’account.</li></ul>"], ["10. Legge applicabile e contatti", "<p>Si applica la legge italiana. Per qualsiasi domanda scrivi a {EMAIL}.</p>"]];
 
 /* ===== Demo: pagine legali del servizio reale (testi in bozza) ===== */
 var DEMO_LEGAL = {TITOLARI:'i gestori di MISSIN IT.', EMAIL:'l’email indicata nella versione pubblica', HOSTING:'il fornitore di hosting (Aruba S.p.A., Italia)'};
@@ -2855,12 +2942,16 @@ var A = {
     var x = me(), it = x.inv.filter(function(i){return i.id===el.dataset.i})[0]; if(!it) return;
     var o = owned(S.me,it.card), rs = reservedQty(S.me,it.card);
     if(o-it.qty < rs){ toast('Queste copie sono riservate per uno scambio in corso.','bad'); return; }
-    confirmBox('Rimuovere questa variante?', 'Togli '+plural(it.qty,'copia','copie')+' di <b>'+esc(CARD[it.card].name)+'</b> ('+esc(LANGS[it.lang]+', '+EDS[it.ed]+', '+CONDS[it.cond])+') dall’album.'+(o===it.qty?' Era la tua ultima copia: la carta tornerà tra le mancanti.':''), 'Rimuovi', true).then(function(y){
+    confirmBox('Rimuovere questa variante?', 'Togli '+plural(it.qty,'copia','copie')+' di <b>'+esc(CARD[it.card].name)+'</b> ('+esc(LANGS[it.lang]+', '+EDS[it.ed]+', '+condName(it.cond))+') dall’album.'+(o===it.qty?' Era la tua ultima copia: la carta tornerà tra le mancanti.':''), 'Rimuovi', true).then(function(y){
       if(!y) return; x.inv = x.inv.filter(function(i){return i!==it}); commit('Variante rimossa.');
     });
   },
   'send-card-pick': function(el){ cardPickSheet(el.dataset.conv, el.dataset.c); },
-  'price-open': function(el){ priceSheet(el.dataset.c); },
+  'inv-price': function(el){
+    var it = me().inv.filter(function(i){return i.id===el.dataset.i})[0]; if(!it) return;
+    openSheet('Prezzo di '+CARD[it.card].name, '<form id="ip-form" data-f="inv-price" data-i="'+it.id+'" data-card="'+it.card+'" data-lang="'+it.lang+'" data-cond="'+esc(it.cond)+'"><p class="note" style="margin-bottom:12px">'+esc(LANGS[it.lang]+' · '+EDS[it.ed]+' · '+condName(it.cond))+'</p>'+priceField(it.price)+'</form>',
+      {foot:'<button class="btn" type="button" data-a="sheet-close">Annulla</button><button class="btn primary" type="submit" form="ip-form">Salva prezzo</button>'});
+  },
   'dm': function(el){ dmTo(el.dataset.u, el.dataset.c, el.dataset.l); },
   'propose': function(el){
     var o = el.dataset.u, u = S.me, lines = null;
@@ -2873,7 +2964,7 @@ var A = {
   },
   'propose-sel': function(el){
     var o = el.dataset.u, u = S.me, sel = MSEL[u+'>'+o] || {};
-    var lines = Object.keys(sel).filter(function(k){return sel[k]>0}).map(function(k){ return k[0]==='g' ? {from:u,to:o,card:k.slice(2),qty:sel[k]} : {from:o,to:u,card:k.slice(2),qty:sel[k]}; });
+    var lines = Object.keys(sel).filter(function(k){return sel[k]>0}).map(function(k){ return keyLine(k,u,o,sel[k]); });
     if(!lines.some(function(l){return l.from===u}) || !lines.some(function(l){return l.from===o})){ toast('Seleziona almeno una carta da dare e una da ricevere.','bad'); return; }
     proposeTo(o, {lines:lines});
   },
@@ -2963,7 +3054,8 @@ var F = {
     var c = f.card.value; if(!CARD[c]){ toast('Scegli una carta.','bad'); return; }
     if(f.wishonly.checked){ if(!wants(S.me,c)) me().wish.push(c); closeSheet(true,true); commit(CARD[c].name+' aggiunta alla wishlist.'); return; }
     var q = Number(f.qty.value); if(!(q>=1 && q<=9999 && Math.floor(q)===q)){ toast('Quantità non valida (1–9999).','bad'); return; }
-    addCopies(S.me, c, q, f.lang.value, f.ed.value, f.cond.value);
+    var pr = parsePrice(f.price.value); if(pr.err){ toast('Prezzo non valido: scrivi un importo in euro, per esempio 12,50.','bad'); return; }
+    addCopies(S.me, c, q, f.lang.value, f.ed.value, formCond(f), pr.v);
     closeSheet(true,true); commit(plural(q,'copia aggiunta','copie aggiunte')+': '+CARD[c].name+'.');
   },
   'trade-cfg': function(f){
@@ -2973,10 +3065,10 @@ var F = {
     if(f.allowLast.checked && !k.allowLast) confirmBox('Offrire anche l’ultima copia?','Se qualcuno la accetta in uno scambio, '+esc(CARD[c].name)+' uscirà dal tuo album.','Offri anche l’ultima').then(function(y){ if(y) go(); else { f.allowLast.checked=false; } });
     else go();
   },
-  'price-add': function(f){
-    var eur = Number(f.eur.value); if(!(eur>0)){ toast('Importo non valido.','bad'); return; }
-    S.prices.push({card:f.dataset.c,eur:eur,type:f.type.value,source:f.source.value.trim(),date:f.date.value,print:f.print.value.trim(),lang:f.lang.value,cond:f.cond.value,ed:f.ed.value,by:S.me});
-    closeSheet(true,true); commit('Valore annotato come dato manuale non verificato.');
+  'inv-price': function(f){
+    var it = me().inv.filter(function(i){return i.id===f.dataset.i})[0]; if(!it) return;
+    var pr = parsePrice(f.price.value); if(pr.err){ toast('Prezzo non valido: scrivi un importo in euro, per esempio 12,50.','bad'); return; }
+    it.price = pr.v; closeSheet(true,true); commit(pr.v==null ? 'Prezzo tolto.' : 'Prezzo salvato: '+eur(pr.v)+' a copia.');
   },
   'send': function(f){
     var cid = f.dataset.c, ta = f.querySelector('textarea'), t = ta.value.trim();
@@ -3021,9 +3113,10 @@ var F = {
   'sc-save': function(f){
     var c = f.card.value; if(!CARD[c]){ toast('Scegli la carta prima di salvare.','bad'); return; }
     var q = Number(f.qty.value); if(!(q>=1 && q<=9999 && Math.floor(q)===q)){ toast('Quantità non valida.','bad'); return; }
-    var x = me(), prevOff = offerable(S.me,c), k = x.cfg[c] || {}, cond = f.cond.value;
+    var pr = parsePrice(f.price.value); if(pr.err){ toast('Prezzo non valido: scrivi un importo in euro, per esempio 12,50.','bad'); return; }
+    var x = me(), prevOff = offerable(S.me,c), k = x.cfg[c] || {}, cond = formCond(f);
     var prev = x.inv.filter(function(i){return i.card===c}).map(function(i){return i.cond}).sort(function(a,b){return condRank(a)-condRank(b)});
-    addCopies(S.me, c, q, f.lang.value, f.ed.value, cond); SC.session.unshift(c);
+    addCopies(S.me, c, q, f.lang.value, f.ed.value, cond, pr.v); SC.session.unshift(c);
     if(f.trade.checked){
       /* La carta appena scansionata va a disposizione: anche se è l’unica copia. */
       if(k.offer!=null && k.offer!=='') k.offer = prevOff + q;
